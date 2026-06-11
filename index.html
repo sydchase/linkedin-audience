@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Summit Chase LinkedIn Audience Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --co: #5b8dd9; --co-bg: #edf4ff; --co-soft: #d6e8ff;
+  --de: #e87c6a; --de-bg: #fff0ee; --de-soft: #ffd8d2;
+  --ed: #4caf88; --ed-bg: #edfaf4; --ed-soft: #c8f0df;
+  --jo: #a67cc5; --jo-bg: #f5eeff; --jo-soft: #e4d4f8;
+  --in: #f0a500; --in-bg: #fff8e6; --in-soft: #fde9b0;
+  --radius: 10px;
+  --border: #e4e4e0;
+  --muted: #9b9b97;
+  --text: #1e1e1e;
+  --bg: #f6f6f4;
+}
+body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ── App shell ── */
+.app-header {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 52px;
+  flex-shrink: 0;
+  position: sticky; top: 0; z-index: 50;
+}
+.app-logo { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+.app-logo span { color: #0073b1; }
+.app-sep { width: 1px; height: 20px; background: var(--border); }
+.app-sub { font-size: 12px; color: var(--muted); }
+.app-spacer { flex: 1; }
+.app-hint { font-size: 11px; color: #b0b0ab; background: #f5f4f0; border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; }
+
+/* ── Tab bar ── */
+.tab-bar {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-end;
+  padding: 0 24px;
+  gap: 2px;
+  flex-shrink: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px 9px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.1s, color 0.1s;
+  position: relative;
+  top: 1px;
+  user-select: none;
+}
+.tab:hover { background: #f5f4f0; color: var(--text); }
+.tab.active {
+  background: #fff;
+  border-color: var(--border);
+  color: var(--text);
+  font-weight: 600;
+}
+.tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 2px;
+  background: #fff;
+}
+.tab-count {
+  font-size: 10px;
+  font-weight: 600;
+  background: #f0f0eb;
+  color: var(--muted);
+  border-radius: 10px;
+  padding: 1px 6px;
+  min-width: 18px;
+  text-align: center;
+}
+.tab.active .tab-count { background: #4a7fd6; color: #fff; }
+.tab-close {
+  width: 16px; height: 16px;
+  border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: #c0c0bb;
+  transition: background 0.1s, color 0.1s;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.tab-close:hover { background: #fee2e2; color: #b83050; }
+
+.tab-add {
+  display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  font-size: 18px; color: var(--muted);
+  cursor: pointer;
+  margin-bottom: 6px;
+  margin-left: 4px;
+  transition: background 0.1s, color 0.1s;
+  flex-shrink: 0;
+}
+.tab-add:hover { background: #f0f0eb; color: var(--text); }
+
+/* ── Main layout ── */
+.main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  height: calc(100vh - 105px);
+}
+
+/* ── Taxonomy panel ── */
+.taxonomy-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px 60px;
+  min-width: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #e0e0db transparent;
+}
+
+.panel-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.search-wrap { position: relative; }
+.search-wrap input {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 10px 7px 32px;
+  font-size: 13px; font-family: inherit; color: var(--text);
+  width: 200px; outline: none;
+  transition: border-color 0.15s;
+}
+.search-wrap input:focus { border-color: #a0a09a; }
+.search-wrap input::placeholder { color: #c0c0bb; }
+.search-icon { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: #c0c0bb; pointer-events: none; }
+.tbtn {
+  background: #fff; border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 12px; font-size: 12px; font-weight: 500; color: var(--muted);
+  cursor: pointer; font-family: inherit; transition: background 0.1s;
+  white-space: nowrap;
+}
+.tbtn:hover { background: #f0f0eb; color: var(--text); }
+.spacer { flex: 1; }
+.row-count { font-size: 12px; color: #c0c0bb; }
+
+/* Table */
+.table-wrap { background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+table { width: 100%; border-collapse: collapse; }
+
+.cat-sep td { padding: 6px 0 0; background: var(--bg); border: none; }
+.cat-sep:first-child td { padding: 0; }
+
+.cat-header td { padding: 0; border-bottom: 1px solid var(--border); }
+.cat-header-inner {
+  display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+  cursor: pointer;
+  height: 50px;
+}
+.cat-icon { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.cat-name { font-size: 13px; font-weight: 700; }
+.cat-count-badge { display: none; }
+.cat-checked-badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; display: none; }
+.cat-toggle-icon { margin-left: auto; font-size: 9px; color: var(--muted); width: 20px; text-align: center; }
+
+/* Check-all button */
+
+
+.data-row { border-bottom: 1px solid #f2f2ee; }
+.data-row:last-child { border-bottom: none; }
+.data-row:hover td { background: #fafaf8; }
+.data-row td { height: 32px; padding: 0; vertical-align: middle; }
+
+/* Checkbox cell */
+.cb-cell { display: none; }
+
+.cell-main { display: flex; align-items: center; height: 32px; padding-right: 16px; overflow: hidden; }
+.toggle { width: 20px; height: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 4px; cursor: pointer; user-select: none; transition: background 0.1s; }
+.toggle svg { transition: transform 0.15s; color: #c0c0bb; }
+.toggle.open svg { transform: rotate(90deg); color: #888882; }
+.toggle:hover { background: #f0f0eb; }
+.toggle:hover svg { color: #555550; }
+.toggle.leaf { pointer-events: none; }
+.toggle.leaf svg { opacity: 0; }
+
+.depth-dot { flex-shrink: 0; margin-right: 9px; opacity: 0; transition: opacity 0.1s; }
+
+.cell-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+tr[data-depth="1"] .depth-dot { opacity:1; width:8px; height:8px; border-radius:3px; }
+tr[data-depth="2"] .depth-dot { opacity:1; width:7px; height:7px; border-radius:50%; }
+tr[data-depth="3"] .depth-dot { opacity:1; width:6px; height:6px; border-radius:2px; transform:rotate(45deg); }
+tr[data-depth="4"] .depth-dot { opacity:1; width:5px; height:5px; border-radius:50%; }
+tr[data-depth="5"] .depth-dot { opacity:1; width:4px; height:4px; border-radius:1px; }
+
+tr[data-depth="1"] .cell-label { font-size: 13.5px; font-weight: 600; color: var(--row-color); }
+tr[data-depth="2"] .cell-label { font-size: 13px; font-weight: 500; color: var(--row-color); }
+tr[data-depth="3"] .cell-label { font-size: 13px; color: var(--row-color); }
+tr[data-depth="4"] .cell-label { font-size: 12.5px; color: var(--row-color); }
+tr[data-depth="5"] .cell-label { font-size: 12px; color: var(--row-color); }
+
+.cell-main { border-left: 3px solid var(--row-color, #c0d4ff); }
+
+tr.checked-row td { background: #f0f8ff !important; }
+tr.checked-row .cell-label { color: #1e1e1e !important; font-weight: 500 !important; }
+
+tr.search-match td { background: #fffbee !important; }
+tr.search-match .cell-label { color: #8a6000 !important; font-weight: 500 !important; }
+tr.hidden { display: none; }
+
+.search-tag { display: none; }
+.search-field-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.search-example {
+  font-size: 12px;
+  color: #b0b0ab;
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.no-results { display: none; padding: 44px; text-align: center; color: #b0b0ab; font-size: 14px; }
+
+/* ── Summary panel ── */
+.summary-panel {
+  width: 300px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--border);
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.summary-header {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.summary-title-row {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+}
+.summary-label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.summary-actions { display: flex; gap: 6px; margin-left: auto; }
+.icon-btn {
+  background: none; border: 1px solid var(--border); border-radius: 6px;
+  padding: 4px 8px; font-size: 11px; font-weight: 500; color: var(--muted);
+  cursor: pointer; font-family: inherit; transition: all 0.1s;
+  white-space: nowrap;
+}
+.icon-btn:hover { background: #f5f4f0; color: var(--text); border-color: #ccc; }
+.icon-btn.danger:hover { background: #fee2e2; color: #b83050; border-color: #f8c4d0; }
+
+.audience-name-wrap { position: relative; }
+.audience-name-display {
+  width: 100%; padding: 6px 2px; font-size: 15px; font-weight: 700;
+  font-family: inherit; color: var(--text); cursor: text;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.15s;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  user-select: none;
+  color: #37352f;
+}
+.audience-name-display.placeholder-text { color: #c8c8c3; font-weight: 400; }
+.audience-name-display:hover { border-bottom-color: #e0e0db; }
+.audience-name-editing {
+  width: 100%; padding: 6px 2px; font-size: 15px; font-weight: 700;
+  font-family: inherit; color: var(--text); outline: none;
+  border: none; border-bottom: 2px solid #0073b1; background: transparent;
+  display: block;
+}
+
+.summary-body { flex: 1; overflow-y: auto; padding: 12px 18px 24px; scrollbar-width: thin; scrollbar-color: #e0e0db transparent; }
+
+.summary-empty { text-align: center; padding: 40px 20px; color: #c0c0bb; font-size: 13px; line-height: 1.6; }
+.summary-empty-icon { font-size: 28px; margin-bottom: 10px; }
+
+.summary-cat { margin-bottom: 16px; }
+.summary-cat-name { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; padding: 4px 8px; border-radius: 5px; margin-bottom: 6px; display: inline-block; }
+.summary-item { font-size: 12px; color: #4a4a45; line-height: 1.8; display: flex; align-items: baseline; gap: 6px; }
+.summary-item::before { content: '·'; color: #c0c0bb; font-size: 14px; flex-shrink: 0; }
+.summary-item.depth-1 { font-weight: 600; color: var(--text); }
+.summary-item.depth-2 { padding-left: 8px; }
+.summary-item.depth-3 { padding-left: 16px; color: #6f6f6a; }
+.summary-item.depth-4 { padding-left: 24px; color: #888882; font-size: 11px; }
+.summary-item.depth-5 { padding-left: 32px; color: #9b9b97; font-size: 11px; }
+
+.summary-footer {
+  border-top: 1px solid var(--border);
+  padding: 12px 18px;
+  flex-shrink: 0;
+  display: flex; gap: 8px;
+}
+.summary-footer .tbtn { flex: 1; text-align: center; justify-content: center; }
+.print-btn { flex: 1; background: #4a7fd6; color: #fff; border-color: #0073b1; border-radius: 8px; padding: 8px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.1s; }
+.print-btn:hover { background: #005e92; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="app-logo"><span>Summit Chase</span> LinkedIn Audience Builder</div>
+  <div class="app-sep"></div>
+  <div class="app-sub">Summit Chase LinkedIn Audience Builder</div>
+  <div class="app-spacer"></div>
+  <div class="app-hint">Check attributes → name your audience → duplicate per persona</div>
+</div>
+
+<div class="tab-bar" id="tab-bar">
+  <div class="tab-add" id="btn-add-tab" title="New audience">+</div>
+</div>
+
+<div class="main">
+  <!-- Taxonomy -->
+  <div class="taxonomy-panel">
+    <div class="panel-toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        </span>
+        <input type="search" id="search" placeholder="Search attributes…" autocomplete="off">
+      </div>
+      <button class="tbtn" id="btn-expand">Expand all</button>
+      <button class="tbtn" id="btn-collapse">Collapse all</button>
+      <div class="spacer"></div>
+      <span class="row-count" id="row-count"></span>
+    </div>
+    <div class="table-wrap">
+      <table><colgroup><col></colgroup><tbody id="tbody"></tbody></table>
+      <div class="no-results" id="no-results">No attributes match your search.</div>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-panel">
+    <div class="summary-header">
+      <div class="summary-title-row">
+        <span class="summary-label">Audience Summary</span>
+        <div class="summary-actions">
+          <button class="icon-btn" id="btn-duplicate" title="Duplicate tab">⎘ Duplicate</button>
+          <button class="icon-btn danger" id="btn-clear" title="Clear selections">✕ Clear</button>
+        </div>
+      </div>
+      <div class="audience-name-wrap">
+        <div class="audience-name-display" id="audience-name" title="Double-click to rename">Untitled Audience</div>
+      </div>
+    </div>
+    <div class="summary-body" id="summary-body">
+      <div class="summary-empty">
+        <div class="summary-empty-icon">☐</div>
+        Check attributes on the left to build your audience profile.
+      </div>
+    </div>
+    <div class="summary-footer">
+      <button class="tbtn" id="btn-export" title="Download all your audiences as a JSON file to share">⬇ Export</button>
+      <button class="tbtn" id="btn-import" title="Load a previously exported file">⬆ Import</button>
+      <button class="tbtn" id="btn-print" title="Print or save as PDF">🖨 Print</button>
+      <input type="file" id="import-file-input" accept="application/json,.json" style="display:none">
+    </div>
+  </div>
+</div>
+
+<script>
+const ROWS = [{"label": "Company", "depth": 0, "path": ["Company"], "hasChildren": true}, {"label": "Company Category", "depth": 1, "path": ["Company", "Company Category"], "hasChildren": true}, {"label": "Company Funding Stages", "depth": 2, "path": ["Company", "Company Category", "Company Funding Stages"], "hasChildren": true}, {"label": "Recently Received Funding", "depth": 3, "path": ["Company", "Company Category", "Company Funding Stages", "Recently Received Funding"], "hasChildren": true}, {"label": "Fortune Global 500 (Worldwide)", "depth": 4, "path": ["Company", "Company Category", "Company Funding Stages", "Recently Received Funding", "Fortune Global 500 (Worldwide)"], "hasChildren": false}, {"label": "Early Funding Stage", "depth": 3, "path": ["Company", "Company Category", "Company Funding Stages", "Early Funding Stage"], "hasChildren": true}, {"label": "Fortune 500 (US only)", "depth": 4, "path": ["Company", "Company Category", "Company Funding Stages", "Early Funding Stage", "Fortune 500 (US only)"], "hasChildren": false}, {"label": "Growth Funding Stage", "depth": 3, "path": ["Company", "Company Category", "Company Funding Stages", "Growth Funding Stage"], "hasChildren": true}, {"label": "Forbes World’s Most Innovative Companies", "depth": 4, "path": ["Company", "Company Category", "Company Funding Stages", "Growth Funding Stage", "Forbes World’s Most Innovative Companies"], "hasChildren": false}, {"label": "Late Funding Stage", "depth": 3, "path": ["Company", "Company Category", "Company Funding Stages", "Late Funding Stage"], "hasChildren": true}, {"label": "Fortune 100 Fast Growing Companies (Worldwide)", "depth": 4, "path": ["Company", "Company Category", "Company Funding Stages", "Late Funding Stage", "Fortune 100 Fast Growing Companies (Worldwide)"], "hasChildren": false}, {"label": "Company Business Types", "depth": 2, "path": ["Company", "Company Category", "Company Business Types"], "hasChildren": true}, {"label": "Privately Held Companies", "depth": 3, "path": ["Company", "Company Category", "Company Business Types", "Privately Held Companies"], "hasChildren": true}, {"label": "London Stock Exchange (Worldwide)", "depth": 4, "path": ["Company", "Company Category", "Company Business Types", "Privately Held Companies", "London Stock Exchange (Worldwide)"], "hasChildren": false}, {"label": "Publicly Traded Companies", "depth": 3, "path": ["Company", "Company Category", "Company Business Types", "Publicly Traded Companies"], "hasChildren": true}, {"label": "Fortune 1000 (US only)", "depth": 4, "path": ["Company", "Company Category", "Company Business Types", "Publicly Traded Companies", "Fortune 1000 (US only)"], "hasChildren": false}, {"label": "Non-Profit & Educational Organizations", "depth": 3, "path": ["Company", "Company Category", "Company Business Types", "Non-Profit & Educational Organizations"], "hasChildren": true}, {"label": "Linkedin News Editors’ Top Companies", "depth": 4, "path": ["Company", "Company Category", "Company Business Types", "Non-Profit & Educational Organizations", "Linkedin News Editors’ Top Companies"], "hasChildren": false}, {"label": "Goverment Agencies", "depth": 3, "path": ["Company", "Company Category", "Company Business Types", "Goverment Agencies"], "hasChildren": true}, {"label": "Linkedin News Editors’ Top Startups", "depth": 4, "path": ["Company", "Company Category", "Company Business Types", "Goverment Agencies", "Linkedin News Editors’ Top Startups"], "hasChildren": false}, {"label": "Company Regions Served", "depth": 2, "path": ["Company", "Company Category", "Company Regions Served"], "hasChildren": true}, {"label": "Companies Serving Global Multi-national", "depth": 3, "path": ["Company", "Company Category", "Company Regions Served", "Companies Serving Global Multi-national"], "hasChildren": false}, {"label": "Companies Serving EMEA", "depth": 3, "path": ["Company", "Company Category", "Company Regions Served", "Companies Serving EMEA"], "hasChildren": false}, {"label": "Companies Serving APAC", "depth": 3, "path": ["Company", "Company Category", "Company Regions Served", "Companies Serving APAC"], "hasChildren": false}, {"label": "Companies Serving NAMER", "depth": 3, "path": ["Company", "Company Category", "Company Regions Served", "Companies Serving NAMER"], "hasChildren": false}, {"label": "Companies Serving Latin America", "depth": 3, "path": ["Company", "Company Category", "Company Regions Served", "Companies Serving Latin America"], "hasChildren": false}, {"label": "Company Follower of", "depth": 1, "path": ["Company", "Company Follower of"], "hasChildren": true}, {"label": "Owned Company Page", "depth": 2, "path": ["Company", "Company Follower of", "Owned Company Page"], "hasChildren": false}, {"label": "Company Growth Rate", "depth": 1, "path": ["Company", "Company Growth Rate"], "hasChildren": true}, {"label": "Negative growth companies", "depth": 2, "path": ["Company", "Company Growth Rate", "Negative growth companies"], "hasChildren": false}, {"label": "0% - 3% company growth", "depth": 2, "path": ["Company", "Company Growth Rate", "0% - 3% company growth"], "hasChildren": false}, {"label": "3% - 10% company growth", "depth": 2, "path": ["Company", "Company Growth Rate", "3% - 10% company growth"], "hasChildren": false}, {"label": "10% - 20% company growth", "depth": 2, "path": ["Company", "Company Growth Rate", "10% - 20% company growth"], "hasChildren": false}, {"label": "20%+ company growth", "depth": 2, "path": ["Company", "Company Growth Rate", "20%+ company growth"], "hasChildren": false}, {"label": "Company Industries", "depth": 1, "path": ["Company", "Company Industries"], "hasChildren": true}, {"label": "Accomodation and Food Services", "depth": 2, "path": ["Company", "Company Industries", "Accomodation and Food Services"], "hasChildren": true}, {"label": "Food and Beverage Services", "depth": 3, "path": ["Company", "Company Industries", "Accomodation and Food Services", "Food and Beverage Services"], "hasChildren": false}, {"label": "Hospitality", "depth": 3, "path": ["Company", "Company Industries", "Accomodation and Food Services", "Hospitality"], "hasChildren": false}, {"label": "Administration and Support Services", "depth": 2, "path": ["Company", "Company Industries", "Administration and Support Services"], "hasChildren": true}, {"label": "Collection Agencies", "depth": 3, "path": ["Company", "Company Industries", "Administration and Support Services", "Collection Agencies"], "hasChildren": false}, {"label": "Events Services", "depth": 3, "path": ["Company", "Company Industries", "Administration and Support Services", "Events Services"], "hasChildren": false}, {"label": "Facilities Services", "depth": 3, "path": ["Company", "Company Industries", "Administration and Support Services", "Facilities Services"], "hasChildren": false}, {"label": "Fundraising", "depth": 3, "path": ["Company", "Company Industries", "Administration and Support Services", "Fundraising"], "hasChildren": false}, {"label": "Office Administration", "depth": 3, "path": ["Company", "Company Industries", "Administration and Support Services", "Office Administration"], "hasChildren": false}, {"label": "Security and Investigations", "depth": 3, "path": ["Company", "Company Industries", "Administration and Support Services", "Security and Investigations"], "hasChildren": false}, {"label": "Staffing and Recruiting", "depth": 3, "path": ["Company", "Company Industries", "Administration and Support Services", "Staffing and Recruiting"], "hasChildren": false}, {"label": "Telephone Call Centers", "depth": 3, "path": ["Company", "Company Industries", "Administration and Support Services", "Telephone Call Centers"], "hasChildren": false}, {"label": "Translation and Localization", "depth": 3, "path": ["Company", "Company Industries", "Administration and Support Services", "Translation and Localization"], "hasChildren": false}, {"label": "Travel Arrangements", "depth": 3, "path": ["Company", "Company Industries", "Administration and Support Services", "Travel Arrangements"], "hasChildren": false}, {"label": "Writing and Editing", "depth": 3, "path": ["Company", "Company Industries", "Administration and Support Services", "Writing and Editing"], "hasChildren": false}, {"label": "Construction", "depth": 2, "path": ["Company", "Company Industries", "Construction"], "hasChildren": true}, {"label": "Building Construction", "depth": 3, "path": ["Company", "Company Industries", "Construction", "Building Construction"], "hasChildren": false}, {"label": "Civil Engineering", "depth": 3, "path": ["Company", "Company Industries", "Construction", "Civil Engineering"], "hasChildren": false}, {"label": "Specialty Trade Contractors", "depth": 3, "path": ["Company", "Company Industries", "Construction", "Specialty Trade Contractors"], "hasChildren": false}, {"label": "Consumer Services", "depth": 2, "path": ["Company", "Company Industries", "Consumer Services"], "hasChildren": true}, {"label": "Civic and Social Organizations", "depth": 3, "path": ["Company", "Company Industries", "Consumer Services", "Civic and Social Organizations"], "hasChildren": true}, {"label": "Industry Associations", "depth": 4, "path": ["Company", "Company Industries", "Consumer Services", "Civic and Social Organizations", "Industry Associations"], "hasChildren": false}, {"label": "Political Organizations", "depth": 4, "path": ["Company", "Company Industries", "Consumer Services", "Civic and Social Organizations", "Political Organizations"], "hasChildren": false}, {"label": "Professional Organizations", "depth": 4, "path": ["Company", "Company Industries", "Consumer Services", "Civic and Social Organizations", "Professional Organizations"], "hasChildren": false}, {"label": "Household Services", "depth": 3, "path": ["Company", "Company Industries", "Consumer Services", "Household Services"], "hasChildren": false}, {"label": "Non-profit Organizations", "depth": 3, "path": ["Company", "Company Industries", "Consumer Services", "Non-profit Organizations"], "hasChildren": false}, {"label": "Personal and Laundry Services", "depth": 3, "path": ["Company", "Company Industries", "Consumer Services", "Personal and Laundry Services"], "hasChildren": true}, {"label": "Laundry and Drycleaning Services", "depth": 4, "path": ["Company", "Company Industries", "Consumer Services", "Personal and Laundry Services", "Laundry and Drycleaning Services"], "hasChildren": false}, {"label": "Personal Care Services", "depth": 4, "path": ["Company", "Company Industries", "Consumer Services", "Personal and Laundry Services", "Personal Care Services"], "hasChildren": false}, {"label": "Pet Services", "depth": 4, "path": ["Company", "Company Industries", "Consumer Services", "Personal and Laundry Services", "Pet Services"], "hasChildren": false}, {"label": "Philanthropic Fundraising Services", "depth": 3, "path": ["Company", "Company Industries", "Consumer Services", "Philanthropic Fundraising Services"], "hasChildren": false}, {"label": "Religious Institutions", "depth": 3, "path": ["Company", "Company Industries", "Consumer Services", "Religious Institutions"], "hasChildren": false}, {"label": "Repair and Maintenance", "depth": 3, "path": ["Company", "Company Industries", "Consumer Services", "Repair and Maintenance"], "hasChildren": true}, {"label": "Commercial and Industrial Machinery Maintenance", "depth": 4, "path": ["Company", "Company Industries", "Consumer Services", "Repair and Maintenance", "Commercial and Industrial Machinery Maintenance"], "hasChildren": false}, {"label": "Electronic and Precision Equipment Maintenance", "depth": 4, "path": ["Company", "Company Industries", "Consumer Services", "Repair and Maintenance", "Electronic and Precision Equipment Maintenance"], "hasChildren": false}, {"label": "Reupholstery and Furniture Repair", "depth": 4, "path": ["Company", "Company Industries", "Consumer Services", "Repair and Maintenance", "Reupholstery and Furniture Repair"], "hasChildren": false}, {"label": "Vehicle Repair and Maintenance", "depth": 4, "path": ["Company", "Company Industries", "Consumer Services", "Repair and Maintenance", "Vehicle Repair and Maintenance"], "hasChildren": false}, {"label": "Education", "depth": 2, "path": ["Company", "Company Industries", "Education"], "hasChildren": true}, {"label": "E-Learning Providers", "depth": 3, "path": ["Company", "Company Industries", "Education", "E-Learning Providers"], "hasChildren": false}, {"label": "Higher Education", "depth": 3, "path": ["Company", "Company Industries", "Education", "Higher Education"], "hasChildren": false}, {"label": "Primary and Secondary Education", "depth": 3, "path": ["Company", "Company Industries", "Education", "Primary and Secondary Education"], "hasChildren": false}, {"label": "Professional Training and Coaching", "depth": 3, "path": ["Company", "Company Industries", "Education", "Professional Training and Coaching"], "hasChildren": false}, {"label": "Technical and Vocational Training", "depth": 3, "path": ["Company", "Company Industries", "Education", "Technical and Vocational Training"], "hasChildren": true}, {"label": "Cosmetology and Barber Schools", "depth": 4, "path": ["Company", "Company Industries", "Education", "Technical and Vocational Training", "Cosmetology and Barber Schools"], "hasChildren": false}, {"label": "Fine Arts Schools", "depth": 4, "path": ["Company", "Company Industries", "Education", "Technical and Vocational Training", "Fine Arts Schools"], "hasChildren": false}, {"label": "Flight Training", "depth": 4, "path": ["Company", "Company Industries", "Education", "Technical and Vocational Training", "Flight Training"], "hasChildren": false}, {"label": "Language Schools", "depth": 4, "path": ["Company", "Company Industries", "Education", "Technical and Vocational Training", "Language Schools"], "hasChildren": false}, {"label": "Secretarial Schools", "depth": 4, "path": ["Company", "Company Industries", "Education", "Technical and Vocational Training", "Secretarial Schools"], "hasChildren": false}, {"label": "Sports and Recreation Instruction", "depth": 4, "path": ["Company", "Company Industries", "Education", "Technical and Vocational Training", "Sports and Recreation Instruction"], "hasChildren": false}, {"label": "Energy Technology", "depth": 2, "path": ["Company", "Company Industries", "Energy Technology"], "hasChildren": false}, {"label": "Entertainment Providers", "depth": 2, "path": ["Company", "Company Industries", "Entertainment Providers"], "hasChildren": true}, {"label": "Artists and Writers", "depth": 3, "path": ["Company", "Company Industries", "Entertainment Providers", "Artists and Writers"], "hasChildren": false}, {"label": "Museums, Historical Sites, and Zoos", "depth": 3, "path": ["Company", "Company Industries", "Entertainment Providers", "Museums, Historical Sites, and Zoos"], "hasChildren": true}, {"label": "Historical Sites", "depth": 4, "path": ["Company", "Company Industries", "Entertainment Providers", "Museums, Historical Sites, and Zoos", "Historical Sites"], "hasChildren": false}, {"label": "Museums", "depth": 4, "path": ["Company", "Company Industries", "Entertainment Providers", "Museums, Historical Sites, and Zoos", "Museums"], "hasChildren": false}, {"label": "Zoos and Botanical Gardens", "depth": 4, "path": ["Company", "Company Industries", "Entertainment Providers", "Museums, Historical Sites, and Zoos", "Zoos and Botanical Gardens"], "hasChildren": false}, {"label": "Musicians", "depth": 3, "path": ["Company", "Company Industries", "Entertainment Providers", "Musicians"], "hasChildren": false}, {"label": "Performing Arts and Spectator Sports", "depth": 3, "path": ["Company", "Company Industries", "Entertainment Providers", "Performing Arts and Spectator Sports"], "hasChildren": true}, {"label": "Circuses and Magic Shows", "depth": 4, "path": ["Company", "Company Industries", "Entertainment Providers", "Performing Arts and Spectator Sports", "Circuses and Magic Shows"], "hasChildren": false}, {"label": "Dance Companies", "depth": 4, "path": ["Company", "Company Industries", "Entertainment Providers", "Performing Arts and Spectator Sports", "Dance Companies"], "hasChildren": false}, {"label": "Performing Arts", "depth": 4, "path": ["Company", "Company Industries", "Entertainment Providers", "Performing Arts and Spectator Sports", "Performing Arts"], "hasChildren": false}, {"label": "Theater Companies", "depth": 4, "path": ["Company", "Company Industries", "Entertainment Providers", "Performing Arts and Spectator Sports", "Theater Companies"], "hasChildren": false}, {"label": "Recreational Facilities", "depth": 3, "path": ["Company", "Company Industries", "Entertainment Providers", "Recreational Facilities"], "hasChildren": true}, {"label": "Amusement Parks and Arcades", "depth": 4, "path": ["Company", "Company Industries", "Entertainment Providers", "Recreational Facilities", "Amusement Parks and Arcades"], "hasChildren": false}, {"label": "Gambling Facilities and Casinos", "depth": 4, "path": ["Company", "Company Industries", "Entertainment Providers", "Recreational Facilities", "Gambling Facilities and Casinos"], "hasChildren": false}, {"label": "Golf Courses and Country Clubs", "depth": 4, "path": ["Company", "Company Industries", "Entertainment Providers", "Recreational Facilities", "Golf Courses and Country Clubs"], "hasChildren": false}, {"label": "Skiing Facilities", "depth": 4, "path": ["Company", "Company Industries", "Entertainment Providers", "Recreational Facilities", "Skiing Facilities"], "hasChildren": false}, {"label": "Wellness and Fitness Services", "depth": 4, "path": ["Company", "Company Industries", "Entertainment Providers", "Recreational Facilities", "Wellness and Fitness Services"], "hasChildren": false}, {"label": "Spectator Sports", "depth": 3, "path": ["Company", "Company Industries", "Entertainment Providers", "Spectator Sports"], "hasChildren": true}, {"label": "Racetracks", "depth": 4, "path": ["Company", "Company Industries", "Entertainment Providers", "Spectator Sports", "Racetracks"], "hasChildren": false}, {"label": "Sports Teams and Clubs", "depth": 4, "path": ["Company", "Company Industries", "Entertainment Providers", "Spectator Sports", "Sports Teams and Clubs"], "hasChildren": false}, {"label": "Farming, Ranching, Forestry", "depth": 2, "path": ["Company", "Company Industries", "Farming, Ranching, Forestry"], "hasChildren": true}, {"label": "Farming", "depth": 3, "path": ["Company", "Company Industries", "Farming, Ranching, Forestry", "Farming"], "hasChildren": true}, {"label": "Horticulture", "depth": 4, "path": ["Company", "Company Industries", "Farming, Ranching, Forestry", "Farming", "Horticulture"], "hasChildren": false}, {"label": "Forestry and Logging", "depth": 3, "path": ["Company", "Company Industries", "Farming, Ranching, Forestry", "Forestry and Logging"], "hasChildren": false}, {"label": "Ranching and Fisheries", "depth": 3, "path": ["Company", "Company Industries", "Farming, Ranching, Forestry", "Ranching and Fisheries"], "hasChildren": true}, {"label": "Fisheries", "depth": 4, "path": ["Company", "Company Industries", "Farming, Ranching, Forestry", "Ranching and Fisheries", "Fisheries"], "hasChildren": false}, {"label": "Ranching", "depth": 4, "path": ["Company", "Company Industries", "Farming, Ranching, Forestry", "Ranching and Fisheries", "Ranching"], "hasChildren": false}, {"label": "Financial Services", "depth": 2, "path": ["Company", "Company Industries", "Financial Services"], "hasChildren": true}, {"label": "Capital Markets", "depth": 3, "path": ["Company", "Company Industries", "Financial Services", "Capital Markets"], "hasChildren": true}, {"label": "Investment Advice", "depth": 4, "path": ["Company", "Company Industries", "Financial Services", "Capital Markets", "Investment Advice"], "hasChildren": false}, {"label": "Investment Banking", "depth": 4, "path": ["Company", "Company Industries", "Financial Services", "Capital Markets", "Investment Banking"], "hasChildren": false}, {"label": "Investment Management", "depth": 4, "path": ["Company", "Company Industries", "Financial Services", "Capital Markets", "Investment Management"], "hasChildren": false}, {"label": "Securities and Commodity Exchanges", "depth": 4, "path": ["Company", "Company Industries", "Financial Services", "Capital Markets", "Securities and Commodity Exchanges"], "hasChildren": false}, {"label": "Venture Capital and Private Equity Principals", "depth": 4, "path": ["Company", "Company Industries", "Financial Services", "Capital Markets", "Venture Capital and Private Equity Principals"], "hasChildren": false}, {"label": "Credit Intermediation", "depth": 3, "path": ["Company", "Company Industries", "Financial Services", "Credit Intermediation"], "hasChildren": true}, {"label": "Banking", "depth": 4, "path": ["Company", "Company Industries", "Financial Services", "Credit Intermediation", "Banking"], "hasChildren": false}, {"label": "International Trade and Development", "depth": 4, "path": ["Company", "Company Industries", "Financial Services", "Credit Intermediation", "International Trade and Development"], "hasChildren": false}, {"label": "Loan Brokers", "depth": 4, "path": ["Company", "Company Industries", "Financial Services", "Credit Intermediation", "Loan Brokers"], "hasChildren": false}, {"label": "Savings Institutions", "depth": 4, "path": ["Company", "Company Industries", "Financial Services", "Credit Intermediation", "Savings Institutions"], "hasChildren": false}, {"label": "Funds and Trusts", "depth": 3, "path": ["Company", "Company Industries", "Financial Services", "Funds and Trusts"], "hasChildren": true}, {"label": "Insurance and Employee Benefit Funds", "depth": 4, "path": ["Company", "Company Industries", "Financial Services", "Funds and Trusts", "Insurance and Employee Benefit Funds"], "hasChildren": false}, {"label": "Pension Funds", "depth": 4, "path": ["Company", "Company Industries", "Financial Services", "Funds and Trusts", "Pension Funds"], "hasChildren": false}, {"label": "Trusts and Estates", "depth": 4, "path": ["Company", "Company Industries", "Financial Services", "Funds and Trusts", "Trusts and Estates"], "hasChildren": false}, {"label": "Insurance", "depth": 3, "path": ["Company", "Company Industries", "Financial Services", "Insurance"], "hasChildren": true}, {"label": "Claims Adjusting, Actuarial Services", "depth": 4, "path": ["Company", "Company Industries", "Financial Services", "Insurance", "Claims Adjusting, Actuarial Services"], "hasChildren": false}, {"label": "Insurance Agencies and Brokerages", "depth": 4, "path": ["Company", "Company Industries", "Financial Services", "Insurance", "Insurance Agencies and Brokerages"], "hasChildren": false}, {"label": "Insurance Carriers", "depth": 4, "path": ["Company", "Company Industries", "Financial Services", "Insurance", "Insurance Carriers"], "hasChildren": false}, {"label": "Government Administration", "depth": 2, "path": ["Company", "Company Industries", "Government Administration"], "hasChildren": true}, {"label": "Administration of Justice", "depth": 3, "path": ["Company", "Company Industries", "Government Administration", "Administration of Justice"], "hasChildren": true}, {"label": "Correctional Institutions", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Administration of Justice", "Correctional Institutions"], "hasChildren": false}, {"label": "Courts of Law", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Administration of Justice", "Courts of Law"], "hasChildren": false}, {"label": "Fire Protection", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Administration of Justice", "Fire Protection"], "hasChildren": false}, {"label": "Law Enforcement", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Administration of Justice", "Law Enforcement"], "hasChildren": false}, {"label": "Public Safety", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Administration of Justice", "Public Safety"], "hasChildren": false}, {"label": "Suggested Administration of Justice", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Administration of Justice", "Suggested Administration of Justice"], "hasChildren": false}, {"label": "Economic Programs", "depth": 3, "path": ["Company", "Company Industries", "Government Administration", "Economic Programs"], "hasChildren": true}, {"label": "Transportation Programs", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Economic Programs", "Transportation Programs"], "hasChildren": false}, {"label": "Utilities Administration", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Economic Programs", "Utilities Administration"], "hasChildren": false}, {"label": "Environmental Quality Programs", "depth": 3, "path": ["Company", "Company Industries", "Government Administration", "Environmental Quality Programs"], "hasChildren": true}, {"label": "Air, Water, and Waste Program Management", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Environmental Quality Programs", "Air, Water, and Waste Program Management"], "hasChildren": false}, {"label": "Conservation Programs", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Environmental Quality Programs", "Conservation Programs"], "hasChildren": false}, {"label": "Health and Human Services", "depth": 3, "path": ["Company", "Company Industries", "Government Administration", "Health and Human Services"], "hasChildren": true}, {"label": "Education Administration Programs", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Health and Human Services", "Education Administration Programs"], "hasChildren": false}, {"label": "Public Assistance Programs", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Health and Human Services", "Public Assistance Programs"], "hasChildren": false}, {"label": "Public Health", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Health and Human Services", "Public Health"], "hasChildren": false}, {"label": "Housing and Community Development", "depth": 3, "path": ["Company", "Company Industries", "Government Administration", "Housing and Community Development"], "hasChildren": true}, {"label": "Community Development and Urban Planning", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Housing and Community Development", "Community Development and Urban Planning"], "hasChildren": false}, {"label": "Housing Programs", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Housing and Community Development", "Housing Programs"], "hasChildren": false}, {"label": "Military and International Affairs", "depth": 3, "path": ["Company", "Company Industries", "Government Administration", "Military and International Affairs"], "hasChildren": true}, {"label": "Armed Forces", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Military and International Affairs", "Armed Forces"], "hasChildren": false}, {"label": "International Affairs", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Military and International Affairs", "International Affairs"], "hasChildren": false}, {"label": "Public Policy Offices", "depth": 3, "path": ["Company", "Company Industries", "Government Administration", "Public Policy Offices"], "hasChildren": true}, {"label": "Executive Offices", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Public Policy Offices", "Executive Offices"], "hasChildren": false}, {"label": "Legislative Offices", "depth": 4, "path": ["Company", "Company Industries", "Government Administration", "Public Policy Offices", "Legislative Offices"], "hasChildren": false}, {"label": "Space Research and Technology", "depth": 3, "path": ["Company", "Company Industries", "Government Administration", "Space Research and Technology"], "hasChildren": false}, {"label": "Holding Companies", "depth": 2, "path": ["Company", "Company Industries", "Holding Companies"], "hasChildren": false}, {"label": "Hospitals and Health Care", "depth": 2, "path": ["Company", "Company Industries", "Hospitals and Health Care"], "hasChildren": true}, {"label": "Community Services", "depth": 3, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Community Services"], "hasChildren": true}, {"label": "Services for the Elderly and Disabled", "depth": 4, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Community Services", "Services for the Elderly and Disabled"], "hasChildren": false}, {"label": "Hospitals", "depth": 3, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Hospitals"], "hasChildren": false}, {"label": "Individual and Family Services", "depth": 3, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Individual and Family Services"], "hasChildren": true}, {"label": "Child Day Care Services", "depth": 4, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Individual and Family Services", "Child Day Care Services"], "hasChildren": false}, {"label": "Emergency and Relief Services", "depth": 4, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Individual and Family Services", "Emergency and Relief Services"], "hasChildren": false}, {"label": "Vocational Rehabilitation Services", "depth": 4, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Individual and Family Services", "Vocational Rehabilitation Services"], "hasChildren": false}, {"label": "Medical Practices", "depth": 3, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Medical Practices"], "hasChildren": true}, {"label": "Alternative Medicine", "depth": 4, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Medical Practices", "Alternative Medicine"], "hasChildren": false}, {"label": "Ambulance Services", "depth": 4, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Medical Practices", "Ambulance Services"], "hasChildren": false}, {"label": "Chiropractors", "depth": 4, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Medical Practices", "Chiropractors"], "hasChildren": false}, {"label": "Dentists", "depth": 4, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Medical Practices", "Dentists"], "hasChildren": false}, {"label": "Family Planning Centers", "depth": 4, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Medical Practices", "Family Planning Centers"], "hasChildren": false}, {"label": "Home Health Care Services", "depth": 4, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Medical Practices", "Home Health Care Services"], "hasChildren": false}, {"label": "Medical and Diagnostic Laboratories", "depth": 4, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Medical Practices", "Medical and Diagnostic Laboratories"], "hasChildren": false}, {"label": "Mental Health Care", "depth": 4, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Medical Practices", "Mental Health Care"], "hasChildren": false}, {"label": "Optometrists", "depth": 4, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Medical Practices", "Optometrists"], "hasChildren": false}, {"label": "Outpatient Care Centers", "depth": 4, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Medical Practices", "Outpatient Care Centers"], "hasChildren": false}, {"label": "Physical, Occupational and Speech Therapists", "depth": 4, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Medical Practices", "Physical, Occupational and Speech Therapists"], "hasChildren": false}, {"label": "Physicians", "depth": 4, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Medical Practices", "Physicians"], "hasChildren": false}, {"label": "Nursing Homes and Residential Care Facilities", "depth": 3, "path": ["Company", "Company Industries", "Hospitals and Health Care", "Nursing Homes and Residential Care Facilities"], "hasChildren": false}, {"label": "Manufacturing", "depth": 2, "path": ["Company", "Company Industries", "Manufacturing"], "hasChildren": true}, {"label": "Apparel Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Apparel Manufacturing"], "hasChildren": true}, {"label": "Fashion Accessories Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Apparel Manufacturing", "Fashion Accessories Manufacturing"], "hasChildren": false}, {"label": "Appliances, Electrical, and Electronics Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Appliances, Electrical, and Electronics Manufacturing"], "hasChildren": true}, {"label": "Electric Lighting Equipment Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Appliances, Electrical, and Electronics Manufacturing", "Electric Lighting Equipment Manufacturing"], "hasChildren": false}, {"label": "Electrical Equipment Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Appliances, Electrical, and Electronics Manufacturing", "Electrical Equipment Manufacturing"], "hasChildren": false}, {"label": "Household Appliance Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Appliances, Electrical, and Electronics Manufacturing", "Household Appliance Manufacturing"], "hasChildren": false}, {"label": "Chemical Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Chemical Manufacturing"], "hasChildren": true}, {"label": "Agricultural Chemical Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Chemical Manufacturing", "Agricultural Chemical Manufacturing"], "hasChildren": false}, {"label": "Artificial Rubber and Synthetic Fiber Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Chemical Manufacturing", "Artificial Rubber and Synthetic Fiber Manufacturing"], "hasChildren": false}, {"label": "Chemical Raw Materials Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Chemical Manufacturing", "Chemical Raw Materials Manufacturing"], "hasChildren": false}, {"label": "Paint, Coating, and Adhesive Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Chemical Manufacturing", "Paint, Coating, and Adhesive Manufacturing"], "hasChildren": false}, {"label": "Personal Care Product Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Chemical Manufacturing", "Personal Care Product Manufacturing"], "hasChildren": false}, {"label": "Pharmaceutical Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Chemical Manufacturing", "Pharmaceutical Manufacturing"], "hasChildren": false}, {"label": "Soap and Cleaning Product Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Chemical Manufacturing", "Soap and Cleaning Product Manufacturing"], "hasChildren": false}, {"label": "Climate Technology Product Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Climate Technology Product Manufacturing"], "hasChildren": false}, {"label": "Computers and Electronics Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Computers and Electronics Manufacturing"], "hasChildren": true}, {"label": "Audio and Video Equipment Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Computers and Electronics Manufacturing", "Audio and Video Equipment Manufacturing"], "hasChildren": false}, {"label": "Communications Equipment Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Computers and Electronics Manufacturing", "Communications Equipment Manufacturing"], "hasChildren": false}, {"label": "Computer Hardware Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Computers and Electronics Manufacturing", "Computer Hardware Manufacturing"], "hasChildren": false}, {"label": "Magnetic and Optical Media Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Computers and Electronics Manufacturing", "Magnetic and Optical Media Manufacturing"], "hasChildren": false}, {"label": "Measuring and Control Instrument Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Computers and Electronics Manufacturing", "Measuring and Control Instrument Manufacturing"], "hasChildren": false}, {"label": "Semiconductor Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Computers and Electronics Manufacturing", "Semiconductor Manufacturing"], "hasChildren": false}, {"label": "Fabricated Metal Products", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Fabricated Metal Products"], "hasChildren": true}, {"label": "Architectural and Structural Metal Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Fabricated Metal Products", "Architectural and Structural Metal Manufacturing"], "hasChildren": false}, {"label": "Boilers, Tanks, and Shipping Container Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Fabricated Metal Products", "Boilers, Tanks, and Shipping Container Manufacturing"], "hasChildren": false}, {"label": "Construction Hardware Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Fabricated Metal Products", "Construction Hardware Manufacturing"], "hasChildren": false}, {"label": "Cutlery and Handtool Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Fabricated Metal Products", "Cutlery and Handtool Manufacturing"], "hasChildren": false}, {"label": "Metal Treatments", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Fabricated Metal Products", "Metal Treatments"], "hasChildren": false}, {"label": "Metal Valve, Ball, and Roller Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Fabricated Metal Products", "Metal Valve, Ball, and Roller Manufacturing"], "hasChildren": false}, {"label": "Spring and Wire Product Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Fabricated Metal Products", "Spring and Wire Product Manufacturing"], "hasChildren": false}, {"label": "Turned Products and Fastener Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Fabricated Metal Products", "Turned Products and Fastener Manufacturing"], "hasChildren": false}, {"label": "Food and Beverage Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Food and Beverage Manufacturing"], "hasChildren": true}, {"label": "Animal Feed Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Food and Beverage Manufacturing", "Animal Feed Manufacturing"], "hasChildren": false}, {"label": "Baked Goods Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Food and Beverage Manufacturing", "Baked Goods Manufacturing"], "hasChildren": false}, {"label": "Beverage Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Food and Beverage Manufacturing", "Beverage Manufacturing"], "hasChildren": false}, {"label": "Dairy Product Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Food and Beverage Manufacturing", "Dairy Product Manufacturing"], "hasChildren": false}, {"label": "Fruit and Vegetable Preserves Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Food and Beverage Manufacturing", "Fruit and Vegetable Preserves Manufacturing"], "hasChildren": false}, {"label": "Meat Products Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Food and Beverage Manufacturing", "Meat Products Manufacturing"], "hasChildren": false}, {"label": "Seafood Product Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Food and Beverage Manufacturing", "Seafood Product Manufacturing"], "hasChildren": false}, {"label": "Sugar and Confectionery Product Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Food and Beverage Manufacturing", "Sugar and Confectionery Product Manufacturing"], "hasChildren": false}, {"label": "Furniture and Home Furnishings Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Furniture and Home Furnishings Manufacturing"], "hasChildren": true}, {"label": "Household and Institutional Furniture Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Furniture and Home Furnishings Manufacturing", "Household and Institutional Furniture Manufacturing"], "hasChildren": false}, {"label": "Mattress and Blinds Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Furniture and Home Furnishings Manufacturing", "Mattress and Blinds Manufacturing"], "hasChildren": false}, {"label": "Office Furniture and Fixtures Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Furniture and Home Furnishings Manufacturing", "Office Furniture and Fixtures Manufacturing"], "hasChildren": false}, {"label": "Glass, Ceramics and Concrete Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Glass, Ceramics and Concrete Manufacturing"], "hasChildren": true}, {"label": "Abrasives and Nonmetallic Minerals Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Glass, Ceramics and Concrete Manufacturing", "Abrasives and Nonmetallic Minerals Manufacturing"], "hasChildren": false}, {"label": "Clay and Refractory Products Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Glass, Ceramics and Concrete Manufacturing", "Clay and Refractory Products Manufacturing"], "hasChildren": false}, {"label": "Glass Product Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Glass, Ceramics and Concrete Manufacturing", "Glass Product Manufacturing"], "hasChildren": false}, {"label": "Lime and Gypsum Products Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Glass, Ceramics and Concrete Manufacturing", "Lime and Gypsum Products Manufacturing"], "hasChildren": false}, {"label": "Leather Product Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Leather Product Manufacturing"], "hasChildren": true}, {"label": "Footwear Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Leather Product Manufacturing", "Footwear Manufacturing"], "hasChildren": false}, {"label": "Women's Handbag Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Leather Product Manufacturing", "Women's Handbag Manufacturing"], "hasChildren": false}, {"label": "Machinery Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Machinery Manufacturing"], "hasChildren": true}, {"label": "Agriculture, Construction, Mining Machinery Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Machinery Manufacturing", "Agriculture, Construction, Mining Machinery Manufacturing"], "hasChildren": false}, {"label": "Automation Machinery Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Machinery Manufacturing", "Automation Machinery Manufacturing"], "hasChildren": false}, {"label": "Commercial and Service Industry Machinery Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Machinery Manufacturing", "Commercial and Service Industry Machinery Manufacturing"], "hasChildren": false}, {"label": "Engines and Power Transmission Equipment Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Machinery Manufacturing", "Engines and Power Transmission Equipment Manufacturing"], "hasChildren": false}, {"label": "HVAC and Refrigeration Equipment Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Machinery Manufacturing", "HVAC and Refrigeration Equipment Manufacturing"], "hasChildren": false}, {"label": "Industrial Machinery Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Machinery Manufacturing", "Industrial Machinery Manufacturing"], "hasChildren": false}, {"label": "Metalworking Machinery Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Machinery Manufacturing", "Metalworking Machinery Manufacturing"], "hasChildren": false}, {"label": "Medical Equipment Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Medical Equipment Manufacturing"], "hasChildren": false}, {"label": "Oil and Coal Product Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Oil and Coal Product Manufacturing"], "hasChildren": false}, {"label": "Paper and Forest Product Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Paper and Forest Product Manufacturing"], "hasChildren": false}, {"label": "Plastics and Rubber Product Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Plastics and Rubber Product Manufacturing"], "hasChildren": true}, {"label": "Packaging and Containers Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Plastics and Rubber Product Manufacturing", "Packaging and Containers Manufacturing"], "hasChildren": false}, {"label": "Plastics Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Plastics and Rubber Product Manufacturing", "Plastics Manufacturing"], "hasChildren": false}, {"label": "Rubber Products Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Plastics and Rubber Product Manufacturing", "Rubber Products Manufacturing"], "hasChildren": false}, {"label": "Primary Metal Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Primary Metal Manufacturing"], "hasChildren": false}, {"label": "Printing Services", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Printing Services"], "hasChildren": false}, {"label": "Sporting Goods Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Sporting Goods Manufacturing"], "hasChildren": false}, {"label": "Textile Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Textile Manufacturing"], "hasChildren": false}, {"label": "Tobacco Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Tobacco Manufacturing"], "hasChildren": false}, {"label": "Transportation Equipment Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Transportation Equipment Manufacturing"], "hasChildren": true}, {"label": "Aviation and Aerospace Component Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Transportation Equipment Manufacturing", "Aviation and Aerospace Component Manufacturing"], "hasChildren": false}, {"label": "Defense and Space Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Transportation Equipment Manufacturing", "Defense and Space Manufacturing"], "hasChildren": false}, {"label": "Motor Vehicle Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Transportation Equipment Manufacturing", "Motor Vehicle Manufacturing"], "hasChildren": false}, {"label": "Motor Vehicle Parts Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Transportation Equipment Manufacturing", "Motor Vehicle Parts Manufacturing"], "hasChildren": false}, {"label": "Railroad Equipment Manufacturing", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Transportation Equipment Manufacturing", "Railroad Equipment Manufacturing"], "hasChildren": false}, {"label": "Shipbuilding", "depth": 4, "path": ["Company", "Company Industries", "Manufacturing", "Transportation Equipment Manufacturing", "Shipbuilding"], "hasChildren": false}, {"label": "Wood Product Manufacturing", "depth": 3, "path": ["Company", "Company Industries", "Manufacturing", "Wood Product Manufacturing"], "hasChildren": false}, {"label": "Oil, Gas, Mining", "depth": 2, "path": ["Company", "Company Industries", "Oil, Gas, Mining"], "hasChildren": true}, {"label": "Mining", "depth": 3, "path": ["Company", "Company Industries", "Oil, Gas, Mining", "Mining"], "hasChildren": true}, {"label": "Coal Mining", "depth": 4, "path": ["Company", "Company Industries", "Oil, Gas, Mining", "Mining", "Coal Mining"], "hasChildren": false}, {"label": "Metal Ore Mining", "depth": 4, "path": ["Company", "Company Industries", "Oil, Gas, Mining", "Mining", "Metal Ore Mining"], "hasChildren": false}, {"label": "Nonmetallic Mineral Mining", "depth": 4, "path": ["Company", "Company Industries", "Oil, Gas, Mining", "Mining", "Nonmetallic Mineral Mining"], "hasChildren": false}, {"label": "Oil and Gas", "depth": 3, "path": ["Company", "Company Industries", "Oil, Gas, Mining", "Oil and Gas"], "hasChildren": true}, {"label": "Natural Gas Extraction", "depth": 4, "path": ["Company", "Company Industries", "Oil, Gas, Mining", "Oil and Gas", "Natural Gas Extraction"], "hasChildren": false}, {"label": "Oil Extraction", "depth": 4, "path": ["Company", "Company Industries", "Oil, Gas, Mining", "Oil and Gas", "Oil Extraction"], "hasChildren": false}, {"label": "Professional Services", "depth": 2, "path": ["Company", "Company Industries", "Professional Services"], "hasChildren": true}, {"label": "Accounting", "depth": 3, "path": ["Company", "Company Industries", "Professional Services", "Accounting"], "hasChildren": false}, {"label": "Advertising Services", "depth": 3, "path": ["Company", "Company Industries", "Professional Services", "Advertising Services"], "hasChildren": true}, {"label": "Government Relations Services", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Advertising Services", "Government Relations Services"], "hasChildren": false}, {"label": "Market Research", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Advertising Services", "Market Research"], "hasChildren": false}, {"label": "Photography", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Advertising Services", "Photography"], "hasChildren": false}, {"label": "Public Relations and Communications Services", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Advertising Services", "Public Relations and Communications Services"], "hasChildren": false}, {"label": "Architecture and Planning", "depth": 3, "path": ["Company", "Company Industries", "Professional Services", "Architecture and Planning"], "hasChildren": false}, {"label": "Business Consulting and Services", "depth": 3, "path": ["Company", "Company Industries", "Professional Services", "Business Consulting and Services"], "hasChildren": true}, {"label": "Environmental Services", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Business Consulting and Services", "Environmental Services"], "hasChildren": false}, {"label": "Human Resources Services", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Business Consulting and Services", "Human Resources Services"], "hasChildren": false}, {"label": "Marketing Services", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Business Consulting and Services", "Marketing Services"], "hasChildren": false}, {"label": "Operations Consulting", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Business Consulting and Services", "Operations Consulting"], "hasChildren": false}, {"label": "Outsourcing and Offshoring Consulting", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Business Consulting and Services", "Outsourcing and Offshoring Consulting"], "hasChildren": false}, {"label": "Strategic Management Services", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Business Consulting and Services", "Strategic Management Services"], "hasChildren": false}, {"label": "Death Care Services", "depth": 3, "path": ["Company", "Company Industries", "Professional Services", "Death Care Services"], "hasChildren": true}, {"label": "Funeral Services", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Death Care Services", "Funeral Services"], "hasChildren": false}, {"label": "Design Services", "depth": 3, "path": ["Company", "Company Industries", "Professional Services", "Design Services"], "hasChildren": true}, {"label": "Graphic Design", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Design Services", "Graphic Design"], "hasChildren": false}, {"label": "Interior Design", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Design Services", "Interior Design"], "hasChildren": false}, {"label": "Engineering Services", "depth": 3, "path": ["Company", "Company Industries", "Professional Services", "Engineering Services"], "hasChildren": true}, {"label": "Robotics Engineering", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Engineering Services", "Robotics Engineering"], "hasChildren": false}, {"label": "IT Services and IT Consulting", "depth": 3, "path": ["Company", "Company Industries", "Professional Services", "IT Services and IT Consulting"], "hasChildren": true}, {"label": "Computer and Network Security", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "IT Services and IT Consulting", "Computer and Network Security"], "hasChildren": false}, {"label": "IT System Custom Software Development", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "IT Services and IT Consulting", "IT System Custom Software Development"], "hasChildren": false}, {"label": "IT System Data Services", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "IT Services and IT Consulting", "IT System Data Services"], "hasChildren": false}, {"label": "IT System Design Services", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "IT Services and IT Consulting", "IT System Design Services"], "hasChildren": false}, {"label": "IT System Installation and Disposal", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "IT Services and IT Consulting", "IT System Installation and Disposal"], "hasChildren": false}, {"label": "IT System Operations and Maintenance", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "IT Services and IT Consulting", "IT System Operations and Maintenance"], "hasChildren": false}, {"label": "IT System Testing and Evaluation", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "IT Services and IT Consulting", "IT System Testing and Evaluation"], "hasChildren": false}, {"label": "IT System Training and Support", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "IT Services and IT Consulting", "IT System Training and Support"], "hasChildren": false}, {"label": "Legal Services", "depth": 3, "path": ["Company", "Company Industries", "Professional Services", "Legal Services"], "hasChildren": true}, {"label": "Alternative Dispute Resolution", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Legal Services", "Alternative Dispute Resolution"], "hasChildren": false}, {"label": "Law Practice", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Legal Services", "Law Practice"], "hasChildren": false}, {"label": "Research Services", "depth": 3, "path": ["Company", "Company Industries", "Professional Services", "Research Services"], "hasChildren": true}, {"label": "Biotechnology Research", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Research Services", "Biotechnology Research"], "hasChildren": false}, {"label": "Nanotechnology Research", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Research Services", "Nanotechnology Research"], "hasChildren": false}, {"label": "Think Tanks", "depth": 4, "path": ["Company", "Company Industries", "Professional Services", "Research Services", "Think Tanks"], "hasChildren": false}, {"label": "Services for Renewable Energy", "depth": 3, "path": ["Company", "Company Industries", "Professional Services", "Services for Renewable Energy"], "hasChildren": false}, {"label": "Veterinary Services", "depth": 3, "path": ["Company", "Company Industries", "Professional Services", "Veterinary Services"], "hasChildren": false}, {"label": "Real Estate and Equipment Rental Services", "depth": 2, "path": ["Company", "Company Industries", "Real Estate and Equipment Rental Services"], "hasChildren": true}, {"label": "Equipment Rental Services", "depth": 3, "path": ["Company", "Company Industries", "Real Estate and Equipment Rental Services", "Equipment Rental Services"], "hasChildren": true}, {"label": "Commercial and Industrial Equipment Rental", "depth": 4, "path": ["Company", "Company Industries", "Real Estate and Equipment Rental Services", "Equipment Rental Services", "Commercial and Industrial Equipment Rental"], "hasChildren": false}, {"label": "Consumer Goods Rental", "depth": 4, "path": ["Company", "Company Industries", "Real Estate and Equipment Rental Services", "Equipment Rental Services", "Consumer Goods Rental"], "hasChildren": false}, {"label": "Real Estate", "depth": 3, "path": ["Company", "Company Industries", "Real Estate and Equipment Rental Services", "Real Estate"], "hasChildren": true}, {"label": "Leasing Non-residential Real Estate", "depth": 4, "path": ["Company", "Company Industries", "Real Estate and Equipment Rental Services", "Real Estate", "Leasing Non-residential Real Estate"], "hasChildren": false}, {"label": "Leasing Residential Real Estate", "depth": 4, "path": ["Company", "Company Industries", "Real Estate and Equipment Rental Services", "Real Estate", "Leasing Residential Real Estate"], "hasChildren": false}, {"label": "Real Estate Agents and Brokers", "depth": 4, "path": ["Company", "Company Industries", "Real Estate and Equipment Rental Services", "Real Estate", "Real Estate Agents and Brokers"], "hasChildren": false}, {"label": "Retail", "depth": 2, "path": ["Company", "Company Industries", "Retail"], "hasChildren": true}, {"label": "Food and Beverage Retail", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Food and Beverage Retail"], "hasChildren": true}, {"label": "Retail Groceries", "depth": 4, "path": ["Company", "Company Industries", "Retail", "Food and Beverage Retail", "Retail Groceries"], "hasChildren": false}, {"label": "Online and Mail Order Retail", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Online and Mail Order Retail"], "hasChildren": false}, {"label": "Retail Apparel and Fashion", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Retail Apparel and Fashion"], "hasChildren": false}, {"label": "Retail Appliances, Electrical, and Electronic Equipment", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Retail Appliances, Electrical, and Electronic Equipment"], "hasChildren": false}, {"label": "Retail Art Dealers", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Retail Art Dealers"], "hasChildren": false}, {"label": "Retail Art Supplies", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Retail Art Supplies"], "hasChildren": false}, {"label": "Retail Books and Printed News", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Retail Books and Printed News"], "hasChildren": false}, {"label": "Retail Building Materials and Garden Equipment", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Retail Building Materials and Garden Equipment"], "hasChildren": false}, {"label": "Retail Florists", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Retail Florists"], "hasChildren": false}, {"label": "Retail Furniture and Home Furnishings", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Retail Furniture and Home Furnishings"], "hasChildren": false}, {"label": "Retail Gasoline", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Retail Gasoline"], "hasChildren": false}, {"label": "Retail Health and Personal Care Products", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Retail Health and Personal Care Products"], "hasChildren": true}, {"label": "Retail Pharmacies", "depth": 4, "path": ["Company", "Company Industries", "Retail", "Retail Health and Personal Care Products", "Retail Pharmacies"], "hasChildren": false}, {"label": "Retail Luxury Goods and Jewelry", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Retail Luxury Goods and Jewelry"], "hasChildren": false}, {"label": "Retail Motor Vehicles", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Retail Motor Vehicles"], "hasChildren": false}, {"label": "Retail Musical Instruments", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Retail Musical Instruments"], "hasChildren": false}, {"label": "Retail Office Equipment", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Retail Office Equipment"], "hasChildren": false}, {"label": "Retail Office Supplies and Gifts", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Retail Office Supplies and Gifts"], "hasChildren": false}, {"label": "Retail Recyclable Materials & Used Merchandise", "depth": 3, "path": ["Company", "Company Industries", "Retail", "Retail Recyclable Materials & Used Merchandise"], "hasChildren": false}, {"label": "Technology, Information and Media", "depth": 2, "path": ["Company", "Company Industries", "Technology, Information and Media"], "hasChildren": true}, {"label": "Media and Telecommunications", "depth": 3, "path": ["Company", "Company Industries", "Technology, Information and Media", "Media and Telecommunications"], "hasChildren": true}, {"label": "Book and Periodical Publishing", "depth": 4, "path": ["Company", "Company Industries", "Technology, Information and Media", "Media and Telecommunications", "Book and Periodical Publishing"], "hasChildren": false}, {"label": "Broadcast Media Production and Distribution", "depth": 4, "path": ["Company", "Company Industries", "Technology, Information and Media", "Media and Telecommunications", "Broadcast Media Production and Distribution"], "hasChildren": false}, {"label": "Movies, Videos, and Sound", "depth": 4, "path": ["Company", "Company Industries", "Technology, Information and Media", "Media and Telecommunications", "Movies, Videos, and Sound"], "hasChildren": false}, {"label": "Telecommunications", "depth": 4, "path": ["Company", "Company Industries", "Technology, Information and Media", "Media and Telecommunications", "Telecommunications"], "hasChildren": false}, {"label": "Technology, Information and Internet", "depth": 3, "path": ["Company", "Company Industries", "Technology, Information and Media", "Technology, Information and Internet"], "hasChildren": true}, {"label": "Data Infrastructure and Analytics", "depth": 4, "path": ["Company", "Company Industries", "Technology, Information and Media", "Technology, Information and Internet", "Data Infrastructure and Analytics"], "hasChildren": true}, {"label": "Blockchain Services", "depth": 5, "path": ["Company", "Company Industries", "Technology, Information and Media", "Technology, Information and Internet", "Data Infrastructure and Analytics", "Blockchain Services"], "hasChildren": false}, {"label": "Business Intelligence Platforms", "depth": 5, "path": ["Company", "Company Industries", "Technology, Information and Media", "Technology, Information and Internet", "Data Infrastructure and Analytics", "Business Intelligence Platforms"], "hasChildren": false}, {"label": "Information Services", "depth": 4, "path": ["Company", "Company Industries", "Technology, Information and Media", "Technology, Information and Internet", "Information Services"], "hasChildren": true}, {"label": "Internet Publishing", "depth": 5, "path": ["Company", "Company Industries", "Technology, Information and Media", "Technology, Information and Internet", "Information Services", "Internet Publishing"], "hasChildren": false}, {"label": "Internet Marketplace Platforms", "depth": 4, "path": ["Company", "Company Industries", "Technology, Information and Media", "Technology, Information and Internet", "Internet Marketplace Platforms"], "hasChildren": false}, {"label": "Social Networking Platforms", "depth": 4, "path": ["Company", "Company Industries", "Technology, Information and Media", "Technology, Information and Internet", "Social Networking Platforms"], "hasChildren": true}, {"label": "Libraries", "depth": 5, "path": ["Company", "Company Industries", "Technology, Information and Media", "Technology, Information and Internet", "Social Networking Platforms", "Libraries"], "hasChildren": false}, {"label": "Software Development", "depth": 4, "path": ["Company", "Company Industries", "Technology, Information and Media", "Technology, Information and Internet", "Software Development"], "hasChildren": true}, {"label": "Computer Games", "depth": 5, "path": ["Company", "Company Industries", "Technology, Information and Media", "Technology, Information and Internet", "Software Development", "Computer Games"], "hasChildren": false}, {"label": "Computer Networking Products", "depth": 5, "path": ["Company", "Company Industries", "Technology, Information and Media", "Technology, Information and Internet", "Software Development", "Computer Networking Products"], "hasChildren": false}, {"label": "Data Security Software Products", "depth": 5, "path": ["Company", "Company Industries", "Technology, Information and Media", "Technology, Information and Internet", "Software Development", "Data Security Software Products"], "hasChildren": false}, {"label": "Desktop Computing Software Products", "depth": 5, "path": ["Company", "Company Industries", "Technology, Information and Media", "Technology, Information and Internet", "Software Development", "Desktop Computing Software Products"], "hasChildren": false}, {"label": "Embedded Software Products", "depth": 5, "path": ["Company", "Company Industries", "Technology, Information and Media", "Technology, Information and Internet", "Software Development", "Embedded Software Products"], "hasChildren": false}, {"label": "Mobile Computing Software Products", "depth": 5, "path": ["Company", "Company Industries", "Technology, Information and Media", "Technology, Information and Internet", "Software Development", "Mobile Computing Software Products"], "hasChildren": false}, {"label": "Transportation, Logistics, Supply Chain and Storage", "depth": 2, "path": ["Company", "Company Industries", "Transportation, Logistics, Supply Chain and Storage"], "hasChildren": true}, {"label": "Airlines and Aviation", "depth": 3, "path": ["Company", "Company Industries", "Transportation, Logistics, Supply Chain and Storage", "Airlines and Aviation"], "hasChildren": false}, {"label": "Freight and Package Transportation", "depth": 3, "path": ["Company", "Company Industries", "Transportation, Logistics, Supply Chain and Storage", "Freight and Package Transportation"], "hasChildren": false}, {"label": "Ground Passenger Transportation", "depth": 3, "path": ["Company", "Company Industries", "Transportation, Logistics, Supply Chain and Storage", "Ground Passenger Transportation"], "hasChildren": false}, {"label": "Maritime Transportation", "depth": 3, "path": ["Company", "Company Industries", "Transportation, Logistics, Supply Chain and Storage", "Maritime Transportation"], "hasChildren": false}, {"label": "Pipeline Transportation", "depth": 3, "path": ["Company", "Company Industries", "Transportation, Logistics, Supply Chain and Storage", "Pipeline Transportation"], "hasChildren": false}, {"label": "Postal Services", "depth": 3, "path": ["Company", "Company Industries", "Transportation, Logistics, Supply Chain and Storage", "Postal Services"], "hasChildren": false}, {"label": "Rail Transportation", "depth": 3, "path": ["Company", "Company Industries", "Transportation, Logistics, Supply Chain and Storage", "Rail Transportation"], "hasChildren": false}, {"label": "Truck Transportation", "depth": 3, "path": ["Company", "Company Industries", "Transportation, Logistics, Supply Chain and Storage", "Truck Transportation"], "hasChildren": false}, {"label": "Warehousing and Storage", "depth": 3, "path": ["Company", "Company Industries", "Transportation, Logistics, Supply Chain and Storage", "Warehousing and Storage"], "hasChildren": false}, {"label": "Utilities", "depth": 2, "path": ["Company", "Company Industries", "Utilities"], "hasChildren": true}, {"label": "Electric Power Generation", "depth": 3, "path": ["Company", "Company Industries", "Utilities", "Electric Power Generation"], "hasChildren": true}, {"label": "Fossil Fuel Electric Power Generation", "depth": 4, "path": ["Company", "Company Industries", "Utilities", "Electric Power Generation", "Fossil Fuel Electric Power Generation"], "hasChildren": false}, {"label": "Nuclear Electric Power Generation", "depth": 4, "path": ["Company", "Company Industries", "Utilities", "Electric Power Generation", "Nuclear Electric Power Generation"], "hasChildren": false}, {"label": "Renewable Energy Power Generation", "depth": 4, "path": ["Company", "Company Industries", "Utilities", "Electric Power Generation", "Renewable Energy Power Generation"], "hasChildren": false}, {"label": "Electric Power Transmission, Control, and Distribution", "depth": 3, "path": ["Company", "Company Industries", "Utilities", "Electric Power Transmission, Control, and Distribution"], "hasChildren": false}, {"label": "Natural Gas Distribution", "depth": 3, "path": ["Company", "Company Industries", "Utilities", "Natural Gas Distribution"], "hasChildren": false}, {"label": "Water, Waste, Steam, and Air Conditioning Services", "depth": 3, "path": ["Company", "Company Industries", "Utilities", "Water, Waste, Steam, and Air Conditioning Services"], "hasChildren": true}, {"label": "Steam and Air-Conditioning Supply", "depth": 4, "path": ["Company", "Company Industries", "Utilities", "Water, Waste, Steam, and Air Conditioning Services", "Steam and Air-Conditioning Supply"], "hasChildren": false}, {"label": "Waste Collection", "depth": 4, "path": ["Company", "Company Industries", "Utilities", "Water, Waste, Steam, and Air Conditioning Services", "Waste Collection"], "hasChildren": false}, {"label": "Waste Treatment and Disposal", "depth": 4, "path": ["Company", "Company Industries", "Utilities", "Water, Waste, Steam, and Air Conditioning Services", "Waste Treatment and Disposal"], "hasChildren": false}, {"label": "Water Supply and Irrigation Systems", "depth": 4, "path": ["Company", "Company Industries", "Utilities", "Water, Waste, Steam, and Air Conditioning Services", "Water Supply and Irrigation Systems"], "hasChildren": false}, {"label": "Wholesale", "depth": 2, "path": ["Company", "Company Industries", "Wholesale"], "hasChildren": true}, {"label": "Wholesale Alcoholic Beverages", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Alcoholic Beverages"], "hasChildren": false}, {"label": "Wholesale Apparel and Sewing Supplies", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Apparel and Sewing Supplies"], "hasChildren": false}, {"label": "Wholesale Appliances, Electrical, and Electronics", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Appliances, Electrical, and Electronics"], "hasChildren": false}, {"label": "Wholesale Building Materials", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Building Materials"], "hasChildren": false}, {"label": "Wholesale Chemical and Allied Products", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Chemical and Allied Products"], "hasChildren": false}, {"label": "Wholesale Computer Equipment", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Computer Equipment"], "hasChildren": false}, {"label": "Wholesale Drugs and Sundries", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Drugs and Sundries"], "hasChildren": false}, {"label": "Wholesale Food and Beverage", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Food and Beverage"], "hasChildren": false}, {"label": "Wholesale Footwear", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Footwear"], "hasChildren": false}, {"label": "Wholesale Furniture and Home Furnishings", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Furniture and Home Furnishings"], "hasChildren": false}, {"label": "Wholesale Hardware, Plumbing, Heating Equipment", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Hardware, Plumbing, Heating Equipment"], "hasChildren": false}, {"label": "Wholesale Import and Export", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Import and Export"], "hasChildren": false}, {"label": "Wholesale Luxury Goods and Jewelry", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Luxury Goods and Jewelry"], "hasChildren": false}, {"label": "Wholesale Machinery", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Machinery"], "hasChildren": false}, {"label": "Wholesale Metals and Minerals", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Metals and Minerals"], "hasChildren": false}, {"label": "Wholesale Motor Vehicles and Parts", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Motor Vehicles and Parts"], "hasChildren": false}, {"label": "Wholesale Paper Products", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Paper Products"], "hasChildren": false}, {"label": "Wholesale Petroleum and Petroleum Products", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Petroleum and Petroleum Products"], "hasChildren": false}, {"label": "Wholesale Photography Equipment and Supplies", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Photography Equipment and Supplies"], "hasChildren": false}, {"label": "Wholesale Raw Farm Products", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Raw Farm Products"], "hasChildren": false}, {"label": "Wholesale Recyclable Materials", "depth": 3, "path": ["Company", "Company Industries", "Wholesale", "Wholesale Recyclable Materials"], "hasChildren": false}, {"label": "Company Names", "depth": 1, "path": ["Company", "Company Names"], "hasChildren": true}, {"label": "Company Revenue", "depth": 1, "path": ["Company", "Company Revenue"], "hasChildren": true}, {"label": "Under $1M", "depth": 2, "path": ["Company", "Company Revenue", "Under $1M"], "hasChildren": false}, {"label": "$1M-$10M", "depth": 2, "path": ["Company", "Company Revenue", "$1M-$10M"], "hasChildren": false}, {"label": "$10M-$100M", "depth": 2, "path": ["Company", "Company Revenue", "$10M-$100M"], "hasChildren": false}, {"label": "$100M-$1B", "depth": 2, "path": ["Company", "Company Revenue", "$100M-$1B"], "hasChildren": false}, {"label": "$1B+", "depth": 2, "path": ["Company", "Company Revenue", "$1B+"], "hasChildren": false}, {"label": "Company Size", "depth": 1, "path": ["Company", "Company Size"], "hasChildren": true}, {"label": "Myself Only", "depth": 2, "path": ["Company", "Company Size", "Myself Only"], "hasChildren": false}, {"label": "2-10 employees", "depth": 2, "path": ["Company", "Company Size", "2-10 employees"], "hasChildren": false}, {"label": "11-50 employees", "depth": 2, "path": ["Company", "Company Size", "11-50 employees"], "hasChildren": false}, {"label": "51-200 employees", "depth": 2, "path": ["Company", "Company Size", "51-200 employees"], "hasChildren": false}, {"label": "201-500 employees", "depth": 2, "path": ["Company", "Company Size", "201-500 employees"], "hasChildren": false}, {"label": "501-1000 employees", "depth": 2, "path": ["Company", "Company Size", "501-1000 employees"], "hasChildren": false}, {"label": "1001-5000 employees", "depth": 2, "path": ["Company", "Company Size", "1001-5000 employees"], "hasChildren": false}, {"label": "5001-10,000 employees", "depth": 2, "path": ["Company", "Company Size", "5001-10,000 employees"], "hasChildren": false}, {"label": "10,001+ employees", "depth": 2, "path": ["Company", "Company Size", "10,001+ employees"], "hasChildren": false}, {"label": "Demographics", "depth": 0, "path": ["Demographics"], "hasChildren": true}, {"label": "Member Age", "depth": 1, "path": ["Demographics", "Member Age"], "hasChildren": true}, {"label": "18 to 24", "depth": 2, "path": ["Demographics", "Member Age", "18 to 24"], "hasChildren": false}, {"label": "25 to 34", "depth": 2, "path": ["Demographics", "Member Age", "25 to 34"], "hasChildren": false}, {"label": "35 to 54", "depth": 2, "path": ["Demographics", "Member Age", "35 to 54"], "hasChildren": false}, {"label": "55+", "depth": 2, "path": ["Demographics", "Member Age", "55+"], "hasChildren": false}, {"label": "Member Gender", "depth": 1, "path": ["Demographics", "Member Gender"], "hasChildren": true}, {"label": "Female", "depth": 2, "path": ["Demographics", "Member Gender", "Female"], "hasChildren": false}, {"label": "Male", "depth": 2, "path": ["Demographics", "Member Gender", "Male"], "hasChildren": false}, {"label": "Education", "depth": 0, "path": ["Education"], "hasChildren": true}, {"label": "Degrees", "depth": 1, "path": ["Education", "Degrees"], "hasChildren": true}, {"label": "Fields of Study", "depth": 1, "path": ["Education", "Fields of Study"], "hasChildren": true}, {"label": "Member Schools", "depth": 1, "path": ["Education", "Member Schools"], "hasChildren": true}, {"label": "Job Experience", "depth": 0, "path": ["Job Experience"], "hasChildren": true}, {"label": "Job Functions", "depth": 1, "path": ["Job Experience", "Job Functions"], "hasChildren": true}, {"label": "Accounting", "depth": 2, "path": ["Job Experience", "Job Functions", "Accounting"], "hasChildren": false}, {"label": "Administrative", "depth": 2, "path": ["Job Experience", "Job Functions", "Administrative"], "hasChildren": false}, {"label": "Arts and Design", "depth": 2, "path": ["Job Experience", "Job Functions", "Arts and Design"], "hasChildren": false}, {"label": "Business Development", "depth": 2, "path": ["Job Experience", "Job Functions", "Business Development"], "hasChildren": false}, {"label": "Community and Social Services", "depth": 2, "path": ["Job Experience", "Job Functions", "Community and Social Services"], "hasChildren": false}, {"label": "Consulting", "depth": 2, "path": ["Job Experience", "Job Functions", "Consulting"], "hasChildren": false}, {"label": "Customer Success and Support", "depth": 2, "path": ["Job Experience", "Job Functions", "Customer Success and Support"], "hasChildren": false}, {"label": "Education", "depth": 2, "path": ["Job Experience", "Job Functions", "Education"], "hasChildren": false}, {"label": "Engineering", "depth": 2, "path": ["Job Experience", "Job Functions", "Engineering"], "hasChildren": false}, {"label": "Entrepreneurship", "depth": 2, "path": ["Job Experience", "Job Functions", "Entrepreneurship"], "hasChildren": false}, {"label": "Finance", "depth": 2, "path": ["Job Experience", "Job Functions", "Finance"], "hasChildren": false}, {"label": "Healthcare Services", "depth": 2, "path": ["Job Experience", "Job Functions", "Healthcare Services"], "hasChildren": false}, {"label": "Human Resources", "depth": 2, "path": ["Job Experience", "Job Functions", "Human Resources"], "hasChildren": false}, {"label": "Information Technology", "depth": 2, "path": ["Job Experience", "Job Functions", "Information Technology"], "hasChildren": false}, {"label": "Legal", "depth": 2, "path": ["Job Experience", "Job Functions", "Legal"], "hasChildren": false}, {"label": "Marketing", "depth": 2, "path": ["Job Experience", "Job Functions", "Marketing"], "hasChildren": false}, {"label": "Media and Communication", "depth": 2, "path": ["Job Experience", "Job Functions", "Media and Communication"], "hasChildren": false}, {"label": "Military and Protective Services", "depth": 2, "path": ["Job Experience", "Job Functions", "Military and Protective Services"], "hasChildren": false}, {"label": "Operations", "depth": 2, "path": ["Job Experience", "Job Functions", "Operations"], "hasChildren": false}, {"label": "Product Management", "depth": 2, "path": ["Job Experience", "Job Functions", "Product Management"], "hasChildren": false}, {"label": "Program and Project Management", "depth": 2, "path": ["Job Experience", "Job Functions", "Program and Project Management"], "hasChildren": false}, {"label": "Purchasing", "depth": 2, "path": ["Job Experience", "Job Functions", "Purchasing"], "hasChildren": false}, {"label": "Quality Assurance", "depth": 2, "path": ["Job Experience", "Job Functions", "Quality Assurance"], "hasChildren": false}, {"label": "Real Estate", "depth": 2, "path": ["Job Experience", "Job Functions", "Real Estate"], "hasChildren": false}, {"label": "Research", "depth": 2, "path": ["Job Experience", "Job Functions", "Research"], "hasChildren": false}, {"label": "Sales", "depth": 2, "path": ["Job Experience", "Job Functions", "Sales"], "hasChildren": false}, {"label": "Job Seniorities", "depth": 1, "path": ["Job Experience", "Job Seniorities"], "hasChildren": true}, {"label": "Unpaid", "depth": 2, "path": ["Job Experience", "Job Seniorities", "Unpaid"], "hasChildren": false}, {"label": "Training", "depth": 2, "path": ["Job Experience", "Job Seniorities", "Training"], "hasChildren": false}, {"label": "Entry", "depth": 2, "path": ["Job Experience", "Job Seniorities", "Entry"], "hasChildren": false}, {"label": "Senior", "depth": 2, "path": ["Job Experience", "Job Seniorities", "Senior"], "hasChildren": false}, {"label": "Manager", "depth": 2, "path": ["Job Experience", "Job Seniorities", "Manager"], "hasChildren": false}, {"label": "Director", "depth": 2, "path": ["Job Experience", "Job Seniorities", "Director"], "hasChildren": false}, {"label": "VP", "depth": 2, "path": ["Job Experience", "Job Seniorities", "VP"], "hasChildren": false}, {"label": "CXO", "depth": 2, "path": ["Job Experience", "Job Seniorities", "CXO"], "hasChildren": false}, {"label": "Partner", "depth": 2, "path": ["Job Experience", "Job Seniorities", "Partner"], "hasChildren": false}, {"label": "Owner", "depth": 2, "path": ["Job Experience", "Job Seniorities", "Owner"], "hasChildren": false}, {"label": "Job Titles", "depth": 1, "path": ["Job Experience", "Job Titles"], "hasChildren": true}, {"label": "Member Skills", "depth": 1, "path": ["Job Experience", "Member Skills"], "hasChildren": true}, {"label": "Years of Experience", "depth": 1, "path": ["Job Experience", "Years of Experience"], "hasChildren": true}, {"label": "Interests and Traits", "depth": 0, "path": ["Interests and Traits"], "hasChildren": true}, {"label": "Member Groups", "depth": 1, "path": ["Interests and Traits", "Member Groups"], "hasChildren": false}, {"label": "Member Interests", "depth": 1, "path": ["Interests and Traits", "Member Interests"], "hasChildren": true}, {"label": "General Interests", "depth": 2, "path": ["Interests and Traits", "Member Interests", "General Interests"], "hasChildren": true}, {"label": "Arts and Entertainment", "depth": 3, "path": ["Interests and Traits", "Member Interests", "General Interests", "Arts and Entertainment"], "hasChildren": true}, {"label": "Audio-Visual Production", "depth": 4, "path": ["Interests and Traits", "Member Interests", "General Interests", "Arts and Entertainment", "Audio-Visual Production"], "hasChildren": false}, {"label": "Design and Visual Arts", "depth": 4, "path": ["Interests and Traits", "Member Interests", "General Interests", "Arts and Entertainment", "Design and Visual Arts"], "hasChildren": false}, {"label": "Online Media", "depth": 4, "path": ["Interests and Traits", "Member Interests", "General Interests", "Arts and Entertainment", "Online Media"], "hasChildren": false}, {"label": "TV and Radio", "depth": 4, "path": ["Interests and Traits", "Member Interests", "General Interests", "Arts and Entertainment", "TV and Radio"], "hasChildren": false}, {"label": "Business and Management", "depth": 3, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management"], "hasChildren": true}, {"label": "Accounting", "depth": 4, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Accounting"], "hasChildren": true}, {"label": "Cash Flow Management", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Accounting", "Cash Flow Management"], "hasChildren": false}, {"label": "Cloud Accounting", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Accounting", "Cloud Accounting"], "hasChildren": false}, {"label": "Payroll", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Accounting", "Payroll"], "hasChildren": false}, {"label": "Taxation in Business", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Accounting", "Taxation in Business"], "hasChildren": false}, {"label": "Business Administration", "depth": 4, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration"], "hasChildren": true}, {"label": "Business Analysis", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "Business Analysis"], "hasChildren": false}, {"label": "Business Consulting", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "Business Consulting"], "hasChildren": false}, {"label": "Business Continuity", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "Business Continuity"], "hasChildren": false}, {"label": "Business Mediation", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "Business Mediation"], "hasChildren": false}, {"label": "Business Plan", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "Business Plan"], "hasChildren": false}, {"label": "Corporate Communications", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "Corporate Communications"], "hasChildren": false}, {"label": "Disruptive Innovation", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "Disruptive Innovation"], "hasChildren": false}, {"label": "Franchises", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "Franchises"], "hasChildren": false}, {"label": "Non-Profits and Charities", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "Non-Profits and Charities"], "hasChildren": false}, {"label": "Office Management", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "Office Management"], "hasChildren": false}, {"label": "Operations Management", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "Operations Management"], "hasChildren": false}, {"label": "Outsourcing", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "Outsourcing"], "hasChildren": false}, {"label": "Process Management", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "Process Management"], "hasChildren": false}, {"label": "Professional Networking", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "Professional Networking"], "hasChildren": false}, {"label": "SMBs", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "SMBs"], "hasChildren": false}, {"label": "Starting a Business", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "Starting a Business"], "hasChildren": false}, {"label": "Strategic Management", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Administration", "Strategic Management"], "hasChildren": false}, {"label": "Business Ethics", "depth": 4, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Ethics"], "hasChildren": true}, {"label": "Corporate Social Responsibility", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Ethics", "Corporate Social Responsibility"], "hasChildren": false}, {"label": "Sustainable Business", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Ethics", "Sustainable Business"], "hasChildren": false}, {"label": "Business Intelligence", "depth": 4, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Intelligence"], "hasChildren": false}, {"label": "Business Technology", "depth": 4, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Technology"], "hasChildren": false}, {"label": "Business Travel", "depth": 4, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Business Travel"], "hasChildren": false}, {"label": "Corporate Finance", "depth": 4, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Corporate Finance"], "hasChildren": true}, {"label": "Corporate Financial Planning", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Corporate Finance", "Corporate Financial Planning"], "hasChildren": false}, {"label": "Financial Auditing", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Corporate Finance", "Financial Auditing"], "hasChildren": false}, {"label": "Mergers and Acquisitions", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Corporate Finance", "Mergers and Acquisitions"], "hasChildren": false}, {"label": "Stocks and Shares", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Corporate Finance", "Stocks and Shares"], "hasChildren": false}, {"label": "Human Resources", "depth": 4, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Human Resources"], "hasChildren": true}, {"label": "Continuing Professional Development", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Human Resources", "Continuing Professional Development"], "hasChildren": false}, {"label": "Corporate Event Planning", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Human Resources", "Corporate Event Planning"], "hasChildren": false}, {"label": "Employee Benefits", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Human Resources", "Employee Benefits"], "hasChildren": false}, {"label": "Employee Engagement", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Human Resources", "Employee Engagement"], "hasChildren": false}, {"label": "Employee Onboarding", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Human Resources", "Employee Onboarding"], "hasChildren": false}, {"label": "Performance Management", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Human Resources", "Performance Management"], "hasChildren": false}, {"label": "Salary and Wages", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Human Resources", "Salary and Wages"], "hasChildren": false}, {"label": "Workplace Conflict Resolution", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Human Resources", "Workplace Conflict Resolution"], "hasChildren": false}, {"label": "Workplace Etiquette", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Human Resources", "Workplace Etiquette"], "hasChildren": false}, {"label": "People Management", "depth": 4, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "People Management"], "hasChildren": true}, {"label": "Leadership Development", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "People Management", "Leadership Development"], "hasChildren": false}, {"label": "Project and Program Management", "depth": 4, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Project and Program Management"], "hasChildren": true}, {"label": "Agile Project Management", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Project and Program Management", "Agile Project Management"], "hasChildren": false}, {"label": "Risk Management", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Project and Program Management", "Risk Management"], "hasChildren": false}, {"label": "Working Environments", "depth": 4, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Working Environments"], "hasChildren": true}, {"label": "BYOD", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Working Environments", "BYOD"], "hasChildren": false}, {"label": "Coworking", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Working Environments", "Coworking"], "hasChildren": false}, {"label": "Home-Based Business", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Working Environments", "Home-Based Business"], "hasChildren": false}, {"label": "Hot Desking", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Working Environments", "Hot Desking"], "hasChildren": false}, {"label": "Office Design", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Working Environments", "Office Design"], "hasChildren": false}, {"label": "Office Supplies", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Working Environments", "Office Supplies"], "hasChildren": false}, {"label": "Remote Working", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Working Environments", "Remote Working"], "hasChildren": false}, {"label": "Workplace Wellness", "depth": 5, "path": ["Interests and Traits", "Member Interests", "General Interests", "Business and Management", "Working Environments", "Workplace Wellness"], "hasChildren": false}];
+
+
+
+
+const ICONS = {
+  company: `<svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/><polyline points='9 22 9 12 15 12 15 22'/></svg>`,
+  demo:    `<svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/><path d='M23 21v-2a4 4 0 0 0-3-3.87'/><path d='M16 3.13a4 4 0 0 1 0 7.75'/></svg>`,
+  edu:     `<svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M22 10v6M2 10l10-5 10 5-10 5z'/><path d='M6 12v5c3 3 9 3 12 0v-5'/></svg>`,
+  job:     `<svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='7' width='20' height='14' rx='2'/><path d='M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2'/></svg>`,
+  interest:`<svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polygon points='12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'/></svg>`,
+};
+const CATS = {
+  'Company': {
+    color: '#005fa3', bg: '#e8f3fc', soft: '#b8d8f5', icon: 'company',
+    depths: ['#2a7abf', '#1a6aaf', '#0e5a9f', '#00488a', '#003570']
+  },
+  'Demographics': {
+    color: '#c45000', bg: '#fff2eb', soft: '#fdd0b0', icon: 'demo',
+    depths: ['#d46010', '#c45000', '#a83e00', '#8a3000', '#6a2000']
+  },
+  'Education': {
+    color: '#007a55', bg: '#e6f8f2', soft: '#a8e8d0', icon: 'edu',
+    depths: ['#1a9060', '#007a55', '#006045', '#004a35', '#003525']
+  },
+  'Job Experience': {
+    color: '#8a4800', bg: '#fdf4e8', soft: '#f5d8a8', icon: 'job',
+    depths: ['#aa6010', '#8a4800', '#703800', '#562800', '#401800']
+  },
+  'Interests and Traits': {
+    color: '#5b2d8e', bg: '#f4eefa', soft: '#d8bff0', icon: 'interest',
+    depths: ['#7040a8', '#5b2d8e', '#481878', '#360860', '#260048']
+  },
+};
+
+
+const SEARCH_EXAMPLES = {
+  'Degrees':         'e.g. Bachelor\'s, Master\'s, MBA, PhD',
+  'Member Schools':  'e.g. University of Michigan, NYU',
+  'Fields of Study': 'e.g. Marketing, Finance, Engineering',
+  'Job Titles':      'e.g. Marketing Manager, Software Engineer',
+  'Member Skills':   'e.g. Project Management, Data Analysis',
+  'Member Groups':   'e.g. HR Professionals, Women in Tech',
+  'Company Names':   'e.g. Microsoft, Salesforce, Deloitte',
+  'Years of Experience': 'e.g. 3, 5–10, 15+',
+  'Member Groups':   'e.g. HR Professionals, Women in Tech',
+};
+const SEARCH_FIELDS = new Set(['Degrees', 'Member Schools', 'Fields of Study', 'Job Titles', 'Member Skills', 'Member Groups', 'Company Names', 'Years of Experience']);
+
+// ── State ──
+let tabs = [
+  { id: 1, name: "", checked: new Set(), searchInputs: {} },
+];
+let activeTabId = 1;
+let nextTabId = 2;
+let collapsed = new Set();
+let openSearchFields = new Set();
+
+function activeTab() { return tabs.find(t => t.id === activeTabId); }
+
+// ── Tab rendering ──
+function renderTabs() {
+  const bar = document.getElementById('tab-bar');
+  bar.innerHTML = '';
+
+  tabs.forEach(tab => {
+    const el = document.createElement('div');
+    el.className = 'tab' + (tab.id === activeTabId ? ' active' : '');
+    el.dataset.id = tab.id;
+
+    // Tab label — click once to activate, type to rename
+    // Tab label
+    const label = document.createElement('span');
+    label.textContent = tab.name || 'Untitled Audience';
+    label.style.cssText = 'cursor:pointer;font-size:13px;font-weight:600;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+    label.title = 'Double-click to rename';
+
+    label.addEventListener('dblclick', e => {
+      e.stopPropagation();
+      clearTimeout(clickTimer);
+
+      // Switch to this tab first without re-rendering tabs
+      activeTabId = tab.id;
+
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.value = tab.name || '';
+      inp.placeholder = 'Audience name…';
+      inp.style.cssText = 'border:none;border-bottom:1.5px solid currentColor;outline:none;background:transparent;font-size:13px;font-weight:600;font-family:inherit;width:140px;color:inherit;padding:0;';
+
+      label.replaceWith(inp);
+      inp.focus();
+      inp.select();
+
+      function commit() {
+        tab.name = inp.value.trim();
+        label.textContent = tab.name || 'Untitled Audience';
+        inp.replaceWith(label);
+        // sync the summary name field
+        if(document.getElementById('audience-name')) updateAudienceNameDisplay();
+      }
+
+      inp.addEventListener('blur', commit);
+      inp.addEventListener('keydown', e2 => {
+        e2.stopPropagation();
+        if (e2.key === 'Enter') { e2.preventDefault(); inp.blur(); }
+        if (e2.key === 'Escape') { inp.value = tab.name || ''; inp.blur(); }
+      });
+      inp.addEventListener('click', e2 => e2.stopPropagation());
+    });
+
+    el.appendChild(label);
+
+    const count = document.createElement('span');
+    count.className = 'tab-count';
+    count.textContent = tab.checked.size;
+    el.appendChild(count);
+
+    if (tabs.length > 1) {
+      const close = document.createElement('span');
+      close.className = 'tab-close';
+      close.innerHTML = '×';
+      close.addEventListener('click', e => { e.stopPropagation(); removeTab(tab.id); });
+      el.appendChild(close);
+    }
+
+    let clickTimer = null;
+    el.addEventListener('click', () => {
+      // Use a small delay so dblclick can cancel the single click
+      clickTimer = setTimeout(() => switchTab(tab.id), 200);
+    });
+    el.addEventListener('dblclick', () => {
+      clearTimeout(clickTimer);
+    });
+    bar.appendChild(el);
+  });
+
+  const addBtn = document.createElement('div');
+  addBtn.className = 'tab-add';
+  addBtn.textContent = '+';
+  addBtn.title = 'New audience';
+  addBtn.addEventListener('click', addTab);
+  bar.appendChild(addBtn);
+}
+
+function addTab(copyFrom) {
+  const newTab = {
+    id: nextTabId++,
+    name: copyFrom ? (copyFrom.name ? copyFrom.name + ' (copy)' : 'Copy') : '',
+    checked: copyFrom ? new Set(copyFrom.checked) : new Set()
+  };
+  tabs.push(newTab);
+  activeTabId = newTab.id;
+  renderTabs();
+  renderAll();
+}
+
+function removeTab(id) {
+  tabs = tabs.filter(t => t.id !== id);
+  if (activeTabId === id) activeTabId = tabs[tabs.length - 1].id;
+  renderTabs();
+  renderAll();
+}
+
+function switchTab(id) {
+  activeTabId = id;
+  renderTabs();
+  renderAll();
+  if(document.getElementById('audience-name')) updateAudienceNameDisplay();
+}
+
+// ── Group rows by category ──
+const groups = {};
+const order = [];
+ROWS.forEach(row => {
+  const cat = row.path[0];
+  if (!groups[cat]) { groups[cat] = []; order.push(cat); }
+  if (row.depth > 0) groups[cat].push(row);
+});
+
+// ── Build taxonomy table ──
+function buildTable() {
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  const tab = activeTab();
+
+  order.forEach((cat, gi) => {
+    const s = CATS[cat] || { color: '#666', bg: '#f0f0f0', soft: '#e0e0e0', icon: '•' };
+    const rows = groups[cat];
+    const isCatCollapsed = collapsed.has('__cat__' + cat);
+    const checkedInCat = rows.filter(r => tab.checked.has(JSON.stringify(r.path))).length;
+
+    // Separator
+    if (gi > 0) {
+      const sep = document.createElement('tr');
+      sep.className = 'cat-sep';
+      sep.innerHTML = '<td colspan="2"></td>';
+      tbody.appendChild(sep);
+    }
+
+    // Cat header
+    const hdr = document.createElement('tr');
+    hdr.className = 'cat-header';
+    hdr.style.background = s.bg;
+    const hdrTd = document.createElement('td');
+    hdrTd.setAttribute('colspan', '1');
+    const inner = document.createElement('div');
+    inner.className = 'cat-header-inner';
+    inner.innerHTML = `
+      <div class="cat-icon" style="background:${s.soft};color:${s.color}">${ICONS[s.icon] || s.icon}</div>
+      <input type="checkbox" id="hdr-cb-${gi}" style="width:15px;height:15px;flex-shrink:0;accent-color:${s.color};cursor:pointer;" title="Select all in ${cat}">
+      <span class="cat-name" style="color:${s.color}">${cat}</span>
+      <span class="cat-count-badge" style="background:${s.soft};color:${s.color}">${rows.length}</span>
+      ${checkedInCat > 0 ? `<span class="cat-checked-badge" style="background:${s.color};color:#fff;display:inline-block">✓ ${checkedInCat} selected</span>` : ''}
+      <div class="cat-toggle-icon">${isCatCollapsed ? '▶' : '▼'}</div>
+    `;
+    inner.addEventListener('click', (e) => {
+      if (e.target.classList.contains('cat-check-all')) return;
+      collapsed.has('__cat__' + cat) ? collapsed.delete('__cat__' + cat) : collapsed.add('__cat__' + cat);
+      buildTable();
+    });
+
+    hdrTd.appendChild(inner);
+
+    // Checkbox cell for category header
+    // Wire up the inline header checkbox
+    const hdrCb = inner.querySelector('#hdr-cb-' + gi);
+    if (hdrCb) {
+      const allInCat = rows.every(r => tab.checked.has(JSON.stringify(r.path)));
+      const someInCat = rows.some(r => tab.checked.has(JSON.stringify(r.path)));
+      hdrCb.checked = allInCat;
+      hdrCb.indeterminate = !allInCat && someInCat;
+      hdrCb.addEventListener('change', e => {
+        e.stopPropagation();
+        rows.forEach(r => {
+          const k = JSON.stringify(r.path);
+          hdrCb.checked ? tab.checked.add(k) : tab.checked.delete(k);
+        });
+        buildTable();
+        renderSummary();
+        renderTabs();
+      });
+    }
+    hdr.appendChild(hdrTd);
+    tbody.appendChild(hdr);
+
+    if (isCatCollapsed) return;
+
+    rows.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.className = 'data-row';
+      tr.dataset.depth = row.depth;
+      tr.dataset.label = row.label.toLowerCase();
+      tr.dataset.cat = cat;
+      const key = JSON.stringify(row.path);
+      if (tab.checked.has(key)) tr.classList.add('checked-row');
+      tr.style.setProperty('--row-color', s.depths[Math.min(row.depth - 1, s.depths.length - 1)]);
+
+      let hidden = false;
+      for (let d = 1; d < row.path.length - 1; d++) {
+        if (collapsed.has(JSON.stringify(row.path.slice(0, d + 1)))) { hidden = true; break; }
+      }
+      if (hidden) tr.classList.add('hidden');
+
+      // Main cell
+      const tdMain = document.createElement('td');
+      const cell = document.createElement('div');
+      cell.className = 'cell-main';
+
+      const ind = document.createElement('div');
+      ind.style.cssText = `width:${(row.depth - 1) * 28 + 8}px;flex-shrink:0`;
+      cell.appendChild(ind);
+
+      const tog = document.createElement('div');
+      const rowKey = JSON.stringify(row.path);
+      const isOpen = !collapsed.has(rowKey);
+      const isSearchField = SEARCH_FIELDS.has(row.label);
+      if (isSearchField) {
+        const searchKey = 'searchOpen::' + JSON.stringify(row.path);
+        const isSearchOpen = openSearchFields.has(searchKey);
+        tog.className = 'toggle' + (isSearchOpen ? ' open' : '');
+        tog.innerHTML = `<svg width="7" height="11" viewBox="0 0 7 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l4 4-4 4"/></svg>`;
+        tog.addEventListener('click', e => {
+          e.stopPropagation();
+          openSearchFields.has(searchKey) ? openSearchFields.delete(searchKey) : openSearchFields.add(searchKey);
+          buildTable();
+        });
+      } else {
+        tog.className = 'toggle' + (row.hasChildren ? (isOpen ? ' open' : '') : ' leaf');
+        tog.innerHTML = `<svg width="7" height="11" viewBox="0 0 7 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l4 4-4 4"/></svg>`;
+        if (row.hasChildren) {
+          tog.addEventListener('click', e => {
+            e.stopPropagation();
+            collapsed.has(rowKey) ? collapsed.delete(rowKey) : collapsed.add(rowKey);
+            buildTable();
+          });
+        }
+      }
+      cell.appendChild(tog);
+
+      const dot = document.createElement('div');
+      dot.className = 'depth-dot';
+      dot.style.background = s.depths[Math.min(row.depth - 1, s.depths.length - 1)];
+      cell.appendChild(dot);
+
+      const inlineCb = document.createElement('input');
+      inlineCb.type = 'checkbox';
+      inlineCb.checked = tab.checked.has(key);
+      inlineCb.style.cssText = 'width:15px;height:15px;flex-shrink:0;margin-right:8px;accent-color:' + s.color + ';cursor:pointer;';
+      inlineCb.addEventListener('change', e => {
+        e.stopPropagation();
+        inlineCb.checked ? tab.checked.add(key) : tab.checked.delete(key);
+        tr.classList.toggle('checked-row', inlineCb.checked);
+        renderSummary();
+        renderTabs();
+        buildTable();
+      });
+      cell.appendChild(inlineCb);
+
+      const lbl = document.createElement('span');
+      lbl.className = 'cell-label';
+      lbl.textContent = row.label;
+      cell.appendChild(lbl);
+
+
+
+      // search field input is rendered as sub-row below, not inline
+
+      tdMain.appendChild(cell);
+      tr.appendChild(tdMain);
+      tbody.appendChild(tr);
+
+      // For search fields, add a collapsible sub-row below
+      if (SEARCH_FIELDS.has(row.label)) {
+        const searchKey = 'searchOpen::' + JSON.stringify(row.path);
+        const isSearchOpen = openSearchFields.has(searchKey);
+        const subTr = document.createElement('tr');
+        subTr.className = 'search-sub-row';
+        subTr.dataset.cat = cat;
+        if (hidden || !isSearchOpen) subTr.classList.add('hidden');
+
+        const subTd = document.createElement('td');
+        subTd.style.cssText = 'padding:0 16px 10px;border-bottom:1px solid #f2f2ee;';
+
+        const fieldKey = 'search::' + JSON.stringify(row.path);
+        if (!tab.searchInputs) tab.searchInputs = {};
+        if (!tab.searchInputs[fieldKey]) tab.searchInputs[fieldKey] = [];
+
+        const tagsBox = document.createElement('div');
+        tagsBox.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:4px;background:#f8f8f6;border:1px solid #e0e0db;border-radius:8px;padding:6px 10px;cursor:text;min-height:34px;margin-left:' + ((row.depth - 1) * 28 + 36) + 'px;';
+
+        const svgIc = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        svgIc.setAttribute('width','12');svgIc.setAttribute('height','12');
+        svgIc.setAttribute('viewBox','0 0 24 24');svgIc.setAttribute('fill','none');
+        svgIc.setAttribute('stroke','currentColor');svgIc.setAttribute('stroke-width','2.2');
+        svgIc.setAttribute('stroke-linecap','round');svgIc.setAttribute('stroke-linejoin','round');
+        svgIc.style.cssText = 'flex-shrink:0;color:#b0b0ab;margin-right:4px;';
+        svgIc.innerHTML = '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>';
+        tagsBox.appendChild(svgIc);
+
+        function renderSubTags() {
+          Array.from(tagsBox.querySelectorAll('.sub-chip')).forEach(c => c.remove());
+          const vals = tab.searchInputs[fieldKey] || [];
+          vals.forEach((val, i) => {
+            const chip = document.createElement('span');
+            chip.className = 'sub-chip';
+            chip.style.cssText = 'display:inline-flex;align-items:center;gap:3px;background:' + s.soft + ';color:' + s.color + ';border-radius:4px;padding:2px 7px;font-size:11px;font-weight:500;white-space:nowrap;';
+            const x = document.createElement('span');
+            x.textContent = '×';
+            x.style.cssText = 'cursor:pointer;opacity:0.5;margin-left:2px;font-size:13px;line-height:1;';
+            x.addEventListener('click', e => {
+              e.stopPropagation();
+              tab.searchInputs[fieldKey].splice(i,1);
+              renderSubTags(); renderSummary(); renderTabs();
+            });
+            chip.textContent = val;
+            chip.appendChild(x);
+            tagsBox.insertBefore(chip, subInp);
+          });
+          subInp.placeholder = vals.length ? '' : (SEARCH_EXAMPLES[row.label] || 'Type and press Enter…');
+        }
+
+        const subInp = document.createElement('input');
+        subInp.type = 'text';
+        subInp.style.cssText = 'border:none;background:transparent;font-size:12px;font-family:inherit;color:#37352f;outline:none;min-width:120px;flex:1;padding:1px 2px;';
+        subInp.placeholder = SEARCH_EXAMPLES[row.label] || 'Type and press Enter…';
+
+        subInp.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && subInp.value.trim()) {
+            e.preventDefault(); e.stopPropagation();
+            tab.searchInputs[fieldKey].push(subInp.value.trim());
+            subInp.value = '';
+            renderSubTags(); renderSummary(); renderTabs();
+          } else if (e.key === 'Backspace' && !subInp.value && tab.searchInputs[fieldKey].length) {
+            tab.searchInputs[fieldKey].pop();
+            renderSubTags(); renderSummary();
+          }
+        });
+        subInp.addEventListener('click', e => e.stopPropagation());
+        tagsBox.addEventListener('click', e => { e.stopPropagation(); subInp.focus(); });
+
+        tagsBox.appendChild(subInp);
+        renderSubTags();
+        subTd.appendChild(tagsBox);
+        subTr.appendChild(subTd);
+        tbody.appendChild(subTr);
+      }
+    });
+  });
+
+  const vis = tbody.querySelectorAll('tr.data-row:not(.hidden)').length;
+  document.getElementById('row-count').textContent = vis + ' attributes';
+}
+
+// ── Summary panel ──
+function renderSummary() {
+  const tab = activeTab();
+  const body = document.getElementById('summary-body');
+  const hasSearchInputs = tab.searchInputs && Object.values(tab.searchInputs).some(v => v && v.length > 0);
+  if (tab.checked.size === 0 && !hasSearchInputs) {
+    body.innerHTML = `<div class="summary-empty"><div class="summary-empty-icon">☐</div>Check attributes on the left to build your audience profile.</div>`;
+    return;
+  }
+
+  // Group checked items by category
+  const byCategory = {};
+  ROWS.forEach(row => {
+    const key = JSON.stringify(row.path);
+    const fieldKey = 'search::' + key;
+    const isChecked = tab.checked.has(key);
+    const tags = tab.searchInputs && tab.searchInputs[fieldKey];
+    const hasTags = tags && tags.length > 0;
+    if (!isChecked && !hasTags) return;
+    const cat = row.path[0];
+    if (!byCategory[cat]) byCategory[cat] = [];
+    byCategory[cat].push({ ...row, tags: hasTags ? tags : null });
+  });
+
+  body.innerHTML = '';
+  Object.entries(byCategory).forEach(([cat, rows]) => {
+    const s = CATS[cat] || { color: '#666', bg: '#f0f0f0', soft: '#e0e0e0' };
+    const section = document.createElement('div');
+    section.className = 'summary-cat';
+    const catLabel = document.createElement('div');
+    catLabel.className = 'summary-cat-name';
+    catLabel.style.cssText = `background:${s.soft};color:${s.color}`;
+    catLabel.textContent = cat;
+    section.appendChild(catLabel);
+    rows.forEach(row => {
+      const item = document.createElement('div');
+      item.className = 'summary-item depth-' + row.depth;
+      if (row.tags && row.tags.length) {
+        item.innerHTML = '<span style="font-weight:600;color:' + s.color + '">' + row.label + '</span>'
+          + '<div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;">'
+          + row.tags.map(t => '<span style="display:inline-flex;align-items:center;background:' + s.soft + ';color:' + s.color + ';border-radius:4px;padding:2px 8px;font-size:11px;font-weight:500;">' + t + '</span>').join('')
+          + '</div>';
+      } else {
+        item.textContent = row.label;
+      }
+      section.appendChild(item);
+    });
+    body.appendChild(section);
+  });
+}
+
+function renderAll() {
+  buildTable();
+  renderSummary();
+  if(document.getElementById('audience-name')) updateAudienceNameDisplay();
+}
+
+// Audience name display — double-click to edit like Excel
+const audienceNameEl = document.getElementById('audience-name');
+
+function updateAudienceNameDisplay() {
+  const tab = activeTab();
+  if (tab.name) {
+    audienceNameEl.textContent = tab.name;
+    audienceNameEl.classList.remove('placeholder-text');
+  } else {
+    audienceNameEl.textContent = 'Untitled Audience';
+    audienceNameEl.classList.add('placeholder-text');
+  }
+}
+
+audienceNameEl.addEventListener('dblclick', () => {
+  const tab = activeTab();
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.className = 'audience-name-editing';
+  inp.value = tab.name || '';
+  inp.placeholder = 'Name this audience…';
+  inp.maxLength = 60;
+  audienceNameEl.replaceWith(inp);
+  inp.focus();
+  inp.select();
+
+  function commitName() {
+    tab.name = inp.value.trim();
+    inp.replaceWith(audienceNameEl);
+    updateAudienceNameDisplay();
+    // sync tab label
+    const activeTabEl = document.querySelector('.tab.active');
+    if (activeTabEl) {
+      const sp = activeTabEl.querySelector('span');
+      if (sp) sp.textContent = tab.name || 'Untitled Audience';
+    }
+  }
+
+  inp.addEventListener('blur', commitName);
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
+    if (e.key === 'Escape') { inp.value = tab.name || ''; inp.blur(); }
+  });
+});
+
+// ── Init ──
+renderTabs();
+renderAll();
+
+// ── Controls ──
+// audience name listener moved above init
+
+document.getElementById('btn-expand').addEventListener('click', () => {
+  // clear search so it doesn't interfere
+  const searchEl = document.getElementById('search');
+  if (searchEl) searchEl.value = '';
+  document.getElementById('no-results').style.display = 'none';
+
+  collapsed.clear();
+  openSearchFields.clear();
+  buildTable();
+
+  // make sure all rows are visible
+  document.querySelectorAll('tr.hidden').forEach(tr => tr.classList.remove('hidden'));
+  document.querySelectorAll('tr.search-match').forEach(tr => tr.classList.remove('search-match'));
+  document.getElementById('row-count').textContent = ROWS.filter(r => r.depth > 0).length + ' attributes';
+});
+
+document.getElementById('btn-collapse').addEventListener('click', () => {
+  // clear search so it doesn't interfere
+  const searchEl = document.getElementById('search');
+  if (searchEl) searchEl.value = '';
+  document.getElementById('no-results').style.display = 'none';
+
+  collapsed.clear();
+  openSearchFields.clear();
+  order.forEach(cat => collapsed.add('__cat__' + cat));
+  ROWS.forEach(r => {
+    if (r.hasChildren && !SEARCH_FIELDS.has(r.label)) {
+      collapsed.add(JSON.stringify(r.path));
+    }
+  });
+  buildTable();
+});
+
+document.getElementById('btn-duplicate').addEventListener('click', () => addTab(activeTab()));
+document.getElementById('btn-clear').addEventListener('click', () => {
+  if (confirm('Clear all selections for this audience?')) {
+    activeTab().checked.clear();
+    renderTabs();
+    renderAll();
+  }
+});
+
+document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+// ── Export / Import ──
+document.getElementById('btn-export').addEventListener('click', () => {
+  // Serialize tabs — convert Set to array
+  const data = {
+    version: 1,
+    exported: new Date().toISOString(),
+    tabs: tabs.map(t => ({
+      id: t.id,
+      name: t.name,
+      checked: Array.from(t.checked),
+      searchInputs: t.searchInputs || {}
+    }))
+  };
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+
+  // Filename: use first non-empty tab name, fallback to default
+  const firstName = tabs.find(t => t.name)?.name || 'audience';
+  const safeName = firstName.replace(/[^a-z0-9_-]+/gi, '_').slice(0, 40);
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const fname = 'SummitChase_' + safeName + '_' + dateStr + '.json';
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fname;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 100);
+});
+
+document.getElementById('btn-import').addEventListener('click', () => {
+  document.getElementById('import-file-input').click();
+});
+
+document.getElementById('import-file-input').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data.tabs || !Array.isArray(data.tabs)) throw new Error('Invalid file format');
+
+      if (!confirm('This will replace your current audiences with ' + data.tabs.length + ' from the file. Continue?')) {
+        e.target.value = '';
+        return;
+      }
+
+      // Restore tabs — convert checked array back to Set
+      tabs = data.tabs.map((t, i) => ({
+        id: i + 1,
+        name: t.name || '',
+        checked: new Set(t.checked || []),
+        searchInputs: t.searchInputs || {}
+      }));
+      nextTabId = tabs.length + 1;
+      activeTabId = tabs[0].id;
+
+      renderTabs();
+      renderAll();
+      alert('Loaded ' + tabs.length + ' audience' + (tabs.length === 1 ? '' : 's') + ' successfully.');
+    } catch (err) {
+      alert('Could not load file: ' + err.message);
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
+
+// Search
+let searchTimer;
+document.getElementById('search').addEventListener('input', e => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    const term = e.target.value.trim().toLowerCase();
+    document.getElementById('no-results').style.display = 'none';
+    document.querySelectorAll('tr.data-row').forEach(tr => tr.classList.remove('search-match'));
+    if (!term) { collapsed.clear(); buildTable(); return; }
+    collapsed.clear();
+    buildTable();
+    let count = 0;
+    document.querySelectorAll('tr.data-row').forEach(tr => {
+      if (tr.dataset.label && tr.dataset.label.includes(term)) { tr.classList.add('search-match'); count++; }
+      else tr.classList.add('hidden');
+    });
+    if (!count) document.getElementById('no-results').style.display = 'block';
+    document.getElementById('row-count').textContent = count + ' matches';
+  }, 180);
+});
+
+// Print styles
+const printStyle = document.createElement('style');
+printStyle.textContent = `
+  @media print {
+    .app-header, .tab-bar, .taxonomy-panel, .panel-toolbar, .summary-footer { display: none !important; }
+    .main { display: block !important; height: auto !important; }
+    .summary-panel { width: 100% !important; border: none !important; }
+    .summary-header { padding: 0 0 16px !important; }
+    body { background: white !important; }
+  }
+`;
+document.head.appendChild(printStyle);
+</script>
+</body>
+</html>
